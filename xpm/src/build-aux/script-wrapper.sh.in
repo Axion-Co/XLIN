@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# This script serves as a trampoline for running scripts which depend on
+# libxpmbuild with the libxpmbuild within the build tree.
+
+XPM_BUILD_LIBRARY=@BUILDDIR@/libxpmbuild exec @BASH@ -$- @REAL_PROGPATH@ "$@"
