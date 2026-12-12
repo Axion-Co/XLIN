@@ -70,3 +70,16 @@ jobs:
           chown -R builder "$RUNNER_TEMP/build-src"
           cd "$RUNNER_TEMP/build-src"
           su builder -c 'meson test -C build --print-errorlogs' || { echo "::error::tests failed on the renamed tree"; exit 1; }
+
+  xpm-signed-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git meson ninja libarchive curl gpgme gnupg openssl python fakeroot fakechroot xz zstd util-linux
+      - uses: actions/checkout@v4
+      - name: Signed-package test (throwaway keys, inside the container only)
+        run: bash xpm/tests/signed-package.sh xpm/src "$RUNNER_TEMP/signed"

@@ -40,7 +40,9 @@ Library: `libxlinpm` with header `xlinpm.h` and prefix `xlinpm_` (decided 2026-1
 - Modifying commands need SUS through the existing helper; the helper's operation table gets `xpm` operations only after X2 and review. Read commands are unprivileged.
 - Signing: package and database signatures are mandatory; the XlinOS keyring is created offline by the maintainer, never by CI.
 
-## 5. Test plan (to run once code exists)
+## 5. Test plan
+
+Item 2 below exists as `xpm/tests/signed-package.sh` (CI job `xpm-signed-package`, throwaway keys, container only); it does not yet run in a VM of the XlinOS image.
 
 1. Unmodified suite green (X1) and after rename (X2).
 2. In a VM: install a signed test package; an unsigned or tampered package is refused; remove; upgrade; file conflict is reported.
