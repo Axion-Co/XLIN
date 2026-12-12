@@ -1,0 +1,20 @@
+testpkg(8)
+==========
+
+Name
+----
+testpkg - test a xpm package for validity
+
+Synopsis
+--------
+'testpkg' <package file>
+
+Description
+-----------
+'testpkg' is a script used to make sure that a xpm package is valid.
+
+See Also
+--------
+linkman:xpm[8]
+
+include::footer.asciidoc[]

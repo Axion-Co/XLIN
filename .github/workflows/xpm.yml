@@ -1,6 +1,7 @@
 name: XPM source
 
 # X0 and X1: verify the pinned pacman source and build it unmodified with its own test suite.
+# X2: the committed xpm tree must equal the output of rename.py, pass the branding check, and pass the same suite.
 # No secrets, read-only token. The result is not an XPM release: nothing is renamed yet.
 on:
   push:
@@ -37,3 +38,35 @@ jobs:
           chown -R builder "$RUNNER_TEMP/src"
           cd "$RUNNER_TEMP/src"/pacman-v*
           su builder -c 'meson test -C build --print-errorlogs' || { echo "::error::upstream tests failed"; exit 1; }
+
+  xpm-renamed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git meson ninja libarchive curl gpgme openssl python fakeroot fakechroot xz
+      - uses: actions/checkout@v4
+      - name: Regenerate from the pinned source and compare (X2)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          bash xpm/verify-source.sh "$RUNNER_TEMP/src"
+          python3 -I xpm/rename.py "$RUNNER_TEMP"/src/pacman-v* "$RUNNER_TEMP/regen"
+          diff -r "$RUNNER_TEMP/regen" xpm/src
+      - name: Branding check (X2)
+        run: bash xpm/check-branding.sh xpm/src
+      - name: Build the renamed tree
+        run: |
+          cp -r xpm/src "$RUNNER_TEMP/build-src"
+          cd "$RUNNER_TEMP/build-src"
+          meson setup build
+          ninja -C build
+          build/xpm --version
+      - name: Run the test suite on the renamed tree (X2)
+        run: |
+          useradd -m builder
+          chown -R builder "$RUNNER_TEMP/build-src"
+          cd "$RUNNER_TEMP/build-src"
+          su builder -c 'meson test -C build --print-errorlogs' || { echo "::error::tests failed on the renamed tree"; exit 1; }

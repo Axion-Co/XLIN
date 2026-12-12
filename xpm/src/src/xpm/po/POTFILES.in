@@ -1,0 +1,26 @@
+# List of source files with translatable strings
+# If a file is commented out, it is because it shouldn't have any
+# translatable strings
+
+# xpm frontend source files
+src/xpm/callback.c
+src/xpm/check.c
+src/xpm/conf.c
+src/xpm/database.c
+src/xpm/deptest.c
+src/xpm/files.c
+#src/xpm/ini.c
+src/xpm/package.c
+src/xpm/xpm.c
+src/xpm/query.c
+src/xpm/remove.c
+src/xpm/sighandler.c
+src/xpm/sync.c
+src/xpm/upgrade.c
+src/xpm/util.c
+#src/xpm/util-common.c
+
+# utility files
+src/xpm/xpm-conf.c
+src/util/testpkg.c
+src/util/vercmp.c

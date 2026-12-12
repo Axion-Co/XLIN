@@ -1,0 +1,771 @@
+XPM library overview & internals
+=================================
+
+Here is a list of the main objects and files from the XPM (i.e. Xlin
+Package Management) library. This document, while not exhaustive, also
+indicates some limitations (on purpose, or sometimes due to its poor design) of
+the library at the present time.
+
+There is one special file, "xpm.h", which is the public interface that
+should be distributed and installed on systems with the library. Only
+structures, data and functions declared within this file are made available to
+the frontend. Lots of structures are of an opaque type and their fields are
+only accessible in read-only mode, through some clearly defined functions.
+
+In addition to "xpm.h", the interfaces of "xpm_list.h" have also been made
+available to the frontend, for allowing it to manipulate the lists returned by
+the backend.
+
+Several structures and functions have been renamed compared to xpm 2.9 code.
+This was done at first for the sake of naming scheme consistency, and then
+primarily because of potential namespace conflicts between library and frontend
+spaces. Indeed, it is not possible to have two different functions with the
+same name declared in both spaces. To avoid such conflicts, internal function
+names have been prepended with "_xpm_".
+
+In a general manner, public library functions are named "xpm_<type>_<action>"
+(examples: xpm_trans_commit(), xpm_release(), xpm_pkg_get_name(), ...).
+Internal (and thus private) functions should be named "_xpm_XXX" for instance
+(examples: _xpm_needbackup(), _xpm_runscriplet(), ...). Functions defined and
+used inside a single file should be defined as "static".
+
+
+[Initialization]
+
+xpm_initialize() is used to initialize library internals and to create
+a transparent handle object. Before its call, the library can't be used.
+
+xpm_release() just does the opposite (memory used by the library, and the
+handle is freed). After its call, the library is no longer available.
+
+
+[Options]
+
+The library does not use any configuration file. It is up to the front end to
+configure the library as needed; the handle holds a number of configuration
+options instead.
+
+All of the following options have a xpm_option_get_* and xpm_option_set_*
+function for getting and setting the value. They cannot be set before the
+library is initialized.
+
+* logcb: The callback function for "log" operations.
+* dlcb: The callback function for download progress of each package.
+* fetchcb: Callback for custom download function.
+* eventcb: Callback for transaction messages.
+* questioncb: Callback for selecting amongst choices.
+* progresscb: Callback to handle display of transaction progress.
+* gpgdir: Directory where GnuPG files are stored.
+* arch: Allowed package architecture.
+* checkspace: Check disk space before installing.
+* default_siglevel: Default signature verification level.
+* local_file_siglevel: Signature verification level for local file upgrades.
+* remote_file_siglevel: Signature verification level for remote file upgrades.
+* logfile: The base path to xpm's log file (Default: /var/log/xpm.log)
+* usesyslog: Log to syslog instead of `logfile` for file-base logging.
+
+The following options also have `xpm_option_{add,remove}_*` functions, as the
+values are list structures.
+NOTE: The add and remove functions are NOT plural, as they are in English:
+xpm_option_{get,set}_noupgrades -> xpm_option_{add,remove}_noupgrade.
+
+* cachedirs: Paths to xpm's download caches (Default: /var/cache/xpm/pkg)
+* noupgrades: Files which will never be touched by xpm (extracted as .pacnew)
+* noextracts: Files which will never be extracted at all (no .pacnew file)
+* ignorepkgs: Packages to ignore when upgrading.
+* ignoregrps: Groups to ignore when upgrading.
+
+The following options are read-only, having ONLY xpm_option_get_* functions:
+
+* root: The root directory for xpm to install to
+* dbpath: The toplevel database directory
+* lockfile: The file used for locking the database (Default: <dbpath>/db.lck)
+
+
+[Transactions]
+
+The transaction structure permits easy manipulations of several packages
+at a time (i.e. adding, upgrade and removal operations).
+
+A transaction can be initiated with a type (SYNC, UPGRADE or REMOVE),
+and some flags (NODEPS, FORCE, CASCADE, ...).
+
+Note: there can only be one type at a time: a transaction is either
+created to add packages to the system, or either created to remove packages.
+The frontend can't request for mixed operations: it has to run several
+transactions, one at a time, in such a case.
+
+The flags allow to tweak the library behaviour during its resolution.
+Note, that some options of the handle can also modify the behavior of a
+transaction (NOUPGRADE, IGNOREPKG, ...).
+
+Note: once a transaction has been initiated, it is not possible anymore
+to modify its type or its flags.
+
+One can also add some targets to a transaction (xpm_trans_addtarget()).
+These targets represent the list of packages to be handled.
+
+Then, a transaction needs to be prepared (xpm_trans_prepare()). It
+means that the various targets added, will be inspected and challenged
+against the set of already installed packages (dependency checking, etc...)
+
+Last, a callback is associated with each transaction. During the
+transaction resolution, each time a new step is started or done (i.e
+dependency or conflict checking, package adding or removal, ...), the
+callback is called, allowing the frontend to be aware of the progress of
+the resolution. Can be useful to implement a progress bar.
+
+
+[Package Cache]
+
+libxpm maintains two caches for each DB. One is a general package cache, the
+other is a group cache (for package groups). These caches are loaded on demand,
+and freed when the library is.
+
+It is important to note that, as a general rule, package structures should NOT
+be freed manually, as they SHOULD be part of the cache.  The cache of a
+database is always updated by the library after an operation changing the
+database content (adding and/or removal of packages).  Beware frontends ;)
+
+
+[Package]
+
+The package structure maintains all information for a package. In general,
+packages should never be freed from front-ends, as they should always be part
+of the package cache.
+
+The 'origin' data member indicates whether the package is from a file (i.e. -U
+operations) or from the package cache. In the case of a file, all data members
+available are present in the structure. Packages indicated as being from the
+cache have data members filled on demand. For this reason, the xpm_pkg_get_*
+functions will load the data from the DB as needed.
+
+
+[Errors]
+
+The library provides a global variable pm_errno.
+It aims at being to the library what errno is for C system calls.
+
+Almost all public library functions are returning an integer value: 0
+indicating success, -1 indicating a failure.
+If -1 is returned, the variable pm_errno is set to a meaningful value
+Wise frontends should always care for these returned values.
+
+Note: the helper function xpm_strerror() can also be used to translate one
+specified error code into a more friendly sentence, and xpm_strerrorlast()
+does the same for the last error encountered (represented by pm_errno).
+
+
+[List - xpm_list_t]
+
+The xpm_list_t structure is a doubly-linked list for use with the libxpm
+routines. This type is provided publicly so that frontends are free to use it
+if they have no native list type (C++, glib, python, etc all have list types).
+See the proper man pages for xpm_list_t references.
+
+
+
+XPM frontend overview & internals
+====================================
+
+Here are some words about the frontend responsibilities.
+The library can operate only a small set of well defined operations and
+dummy operations.
+
+High level features are left to the frontend ;)
+
+For instance, during a sysupgrade, the library returns the whole list of
+packages to be upgraded, without any care for its content.
+The frontend can inspect the list and perhaps notice that "xpm"
+itself has to be upgraded. In such a case, the frontend can choose to
+perform a special action.
+
+
+[MAIN] (see xpm.c)
+
+Calls for xpm_initialize(), and xpm_release().
+Read the configuration file, and parse command line arguments.
+Based on the action requested, it initiates the appropriate transactions
+(see xpm_upgrade(), xpm_remove(), xpm_sync() in files upgrade.c,
+remove.c and sync.c).
+
+
+[CONFIGURATION] (see conf.h)
+
+The frontend is using a configuration file, usually "/etc/xpm.conf".  Some
+of these options are only useful for the frontend only (mainly the ones used to
+control the output like verbosepkglist, or the behavior with cleanmethod).
+The rest is used to configure the library.
+
+
+[UPGRADE/REMOVE/SYNC]
+
+The file xpm.c has been divided into several smaller files, namely
+upgrade.c, remove.c, sync.c and query.c, to hold the big parts: xpm_upgrade,
+xpm_remove, xpm_sync.
+
+These 3 functions have been split to ease the code reading.
+
+
+
+API CHANGES BETWEEN 3.1 AND 3.2
+===============================
+
+[REMOVED]
+- xpm_db_whatprovides()
+- xpm_splitdep (no longer public)
+- trans->targets was removed, so xpm_trans_get_targets() as well
+- error codes:
+    PM_ERR_OPT_*, PM_ERR_PKG_INSTALLED, PM_ERR_DLT_CORRUPTED,
+    PM_ERR_LIBARCHIVE_ERROR
+- event: PM_TRANS_EVT_EXTRACT_DONE
+- PM_TRANS_TYPE_ADD pmtranstype_t (add transaction)
+- PM_TRANS_FLAG_DEPENDSONLY pmtransflag_t
+
+[CHANGED]
+- xpm_grp_get_pkgs returns with pmpkg_t list, not package-name list
+- Swap parameters on PM_TRANS_CONV_INSTALL_IGNOREPKG callback function
+- download callback API changed: xpm_cb_download, xpm_cb_totaldl split
+  (+ new xpm_option_get_totaldlcb(), xpm_option_set_totaldlcb() functions)
+- unsigned long->off_t changes where size is used
+- pmsyncpkg_t struct changes:
+  - pmsynctype_t and xpm_sync_get_type() were removed
+  - xpm_sync_get_data() was removed
+  - xpm_sync_get_removes() was added
+
+[ADDED]
+- xpm_delta_get_from_md5sum(), xpm_delta_get_to_md5sum()
+- xpm_miss_get_causingpkg() (new causingpkg field in pmdepmissing_t)
+- xpm_checkdbconflicts()
+- xpm_sync_newversion()
+- xpm_deptest()
+- error codes:
+    PM_ERR_DLT_INVALID, PM_ERR_LIBARCHIVE, PM_ERR_LIBDOWNLOAD and
+    PM_ERR_EXTERNAL_DOWNLOAD
+- flags:
+    PM_TRANS_FLAG_ALLEXPLICIT, PM_TRANS_FLAG_UNNEEDED and
+    PM_TRANS_FLAG_RECURSEALL
+
+
+API CHANGES BETWEEN 3.2 AND 3.3
+===============================
+
+[REMOVED]
+- pmsyncpkg_t struct (pmpkg_t is used for all types of transaction targets):
+  - xpm_sync_get_pkg()
+  - xpm_sync_get_removes() (use xpm_pkg_get_removes() instead)
+- HoldPkg handling (it is the front-end's task):
+  - xpm_option_get_holdpkgs()
+  - xpm_option_add_holdpkg()
+  - xpm_option_set_holdpkgs()
+  - xpm_option_remove_holdpkg()
+  - PM_TRANS_CONV_REMOVE_HOLDPKG conversation
+- Print URIs feature (it is the front-end's task):
+  - flag: PM_TRANS_FLAG_PRINTURIS
+  - event: PM_TRANS_EVT_PRINTURI
+- xpm_delta_get_from_md5sum() and xpm_delta_get_to_md5sum()
+- xpm_sync_sysupgrade()
+- error codes:
+    PM_ERR_TRANS_COMMITING, PM_ERR_TRANS_DOWNLOADING, PM_ERR_PKG_LOAD,
+    PM_ERR_PKG_CANT_FRESH, PM_ERR_GRP_NOT_FOUND, PM_ERR_USER_ABORT,
+    PM_ERR_INTERNAL_ERROR, PM_ERR_DB_SYNC, PM_ERR_PKG_HOLD and
+    PM_ERR_LIBDOWNLOAD
+
+[CHANGED]
+- XferCommand support was removed, any fetch callback function can be defined:
+  - xpm_option_get_xfercommand() and xpm_option_set_xfercommand() were removed
+  - xpm_option_get_fetchcb() and xpm_option_set_fetchcb() were added
+- function renames:
+  - xpm_db_getpkgcache() -> xpm_db_get_pkgcache()
+  - xpm_db_getgrpcache() -> xpm_db_get_grpcache()
+  - xpm_dep_get_string() -> xpm_dep_compute_string()
+  - xpm_get_md5sum() -> xpm_compute_md5sum()
+  - xpm_checkdbconflicts() -> xpm_checkconflicts()
+- xpm_trans_sysupgrade() has a new enable_downgrade parameter
+- xpm_checkdeps() and xpm_checkconflicts() require local package list instead
+  of local database
+- the to-be-upgraded package is passed to the callback function with
+  PM_TRANS_EVT_UPGRADE_START (as the second parameter)
+- the "requiredby" package is never passed to the callback function with
+  PM_TRANS_CONV_INSTALL_IGNOREPKG (the second parameter is always NULL)
+
+[ADDED]
+- xpm_pkg_get_db()
+- xpm_pkg_get_removes()
+- conversation: PM_TRANS_CONV_REMOVE_PKGS (remove unresolvable targets)
+- flag: PM_TRANS_FLAG_NOLOCK (do not lock database)
+- error codes:
+    PM_ERR_SERVER_NONE, PM_ERR_TRANS_NOT_LOCKED, PM_ERR_PKG_IGNORED and
+    PM_ERR_LIBFETCH
+
+
+API CHANGES BETWEEN 3.3 AND 3.4
+===============================
+
+[REMOVED]
+- pmtranstype_t struct (transaction type), xpm_trans_get_type()
+- xpm_option_get_nopassiveftp(), xpm_option_set_nopassiveftp()
+
+[CHANGED]
+- interface for target loading:
+  - xpm_trans_addtarget() and xpm_trans_sysupgrade() were removed
+  - xpm_sync_target() and xpm_sync_dbtarget() can be used to add a sync target
+  - xpm_sync_sysupgrade() can be used to add outdated packages (for sysupgrade)
+  - xpm_add_target() can be used to add an add/upgrade target
+  - xpm_remove_target() can be used to add a remove target
+- interface for target listing:
+  - xpm_trans_get_pkgs() was removed
+  - xpm_pkg_get_removes() was removed
+  - xpm_trans_get_add() can be used to list add/upgrade/sync targets
+  - xpm_trans_get_remove() can be used to list to-be-removed packages
+- the type parameter of xpm_trans_init() was removed
+- the type of xpm_db_fetch callback function: mtimeold and mtimenew parameters
+  were replaced by force parameter
+- unsigned short -> int changes for Boolean variables
+
+[ADDED]
+- xpm_db_set_pkgreason()
+- xpm_option_get_arch(), xpm_option_set_arch()
+- xpm_option_get_usedelta()
+- xpm_pkg_unused_deltas()
+- xpm_conflict_get_reason()
+- error code: PM_ERR_PKG_INVALID_ARCH
+
+
+API CHANGES BETWEEN 3.4 AND 3.5
+===============================
+
+[REMOVED]
+- xpm_db_register_local()
+- xpm_pkg_has_force()
+- xpm_depcmp()
+
+[CHANGED]
+- xpm_trans_cb_progress type had some types changed from int to size_t
+- xpm_cb_log format string is now const char *
+- the interface to add/remove targets:
+  - functions take pmpkg_t * rather than char *.
+  - xpm_sync_target() and xpm_sync_dbtarget() are replaced by xpm_add_pkg()
+  - xpm_add_target() is replaced by xpm_add_pkg()
+  - xpm_remove_target() is replaced by xpm_remove_pkg()
+  - packages can come from:
+     - xpm_db_get_pkg() for normal targets
+     - xpm_find_dbs_satisfier() for versioned provisions
+     - xpm_find_grp_pkgs() for groups
+- xpm_deptest() is replaced by the more flexible xpm_find_satisfier()
+- size_t used for xpm_list_t sizes
+  - return type for xpm_list_count()
+  - parameter type in xpm_list_msort() and xpm_list_nth()
+
+[ADDED]
+- xpm_option_get_checkspace(), xpm_option_set_checkspace()
+- xpm_find_grp_pkgs()
+- xpm_trans_get_flags()
+- error codes:
+    PM_ERR_DISK_SPACE, PM_ERR_WRITE
+- flags:
+    PM_TRANS_FLAG_NODEPVERSION, PM_TRANS_EVT_DISKSPACE_START,
+    PM_TRANS_EVT_DISKSPACE_DONE, PM_TRANS_CONV_SELECT_PROVIDER,
+    PM_TRANS_PROGRESS_DISKSPACE_START, PM_TRANS_PROGRESS_INTEGRITY_START
+
+
+API CHANGES BETWEEN 3.5 AND 4.0
+===============================
+
+[REMOVED]
+- error codes:
+    PM_ERR_LIBFETCH, PM_ERR_WRITE
+- xpm_option_set_root(), xpm_option_set_dbpath()
+- xpm_list_first()
+- xpm_grp_get_name(), xpm_grp_get_pkgs()
+- xpm_delta_get_from(), xpm_delta_get_to(), xpm_delta_get_filename(),
+    xpm_delta_get_md5sum(), xpm_delta_get_size()
+- xpm_miss_get_target(), xpm_miss_get_dep(), xpm_miss_get_causingpkg()
+- xpm_dep_get_mod(), xpm_dep_get_name(), xpm_dep_get_version()
+- xpm_conflict_get_package1(), xpm_conflict_get_package2(),
+    xpm_conflict_get_reason()
+- xpm_fileconflict_get_target(), xpm_fileconflict_get_type(),
+    xpm_fileconflict_get_file(), xpm_fileconflict_get_ctarget()
+- xpm_db_get_url()
+
+[CHANGED]
+- PM_ prefixes for enum values are now XPM_
+- pm prefixes for structs and enums are now xpm_
+- xpm_initialize now has parameters: char *root, char *dbpath,
+    xpm_errno_t *err and returns an xpm_handle_t struct.
+- xpm_release now takes an xpm_handle_t *.
+- xpm_db_register_sync() now requires a extra parameter of a xpm_siglevel_t.
+- xpm_pkg_load() now requires an extra parameter of an xpm_siglevel_t
+- xpm_db_setserver() replaced by xpm_db_set_servers(), xpm_db_add_server(),
+    xpm_db_remove_server()
+- xpm_trans_init() no longer takes callbacks, set those using
+    xpm_option_set_*cb() functions
+- many functions now require a first parameter of an xpm_handle_t *:
+  - xpm_option_get_*
+  - xpm_option_set_*
+  - xpm_option_add_*
+  - xpm_option_remove_*
+  - xpm_trans_*
+  - xpm_add_pkg
+  - xpm_checkconflicts
+  - xpm_checkdeps
+  - xpm_db_register_sync
+  - xpm_db_set_pkgreason
+  - xpm_db_unregister_all
+  - xpm_fetch_pkgurl
+  - xpm_find_dbs_satisfier
+  - xpm_logaction
+  - xpm_pkg_load
+  - xpm_release
+  - xpm_remove_pkg
+  - xpm_sync_sysupgrade
+- several structs are no longer opaque:
+  - xpm_conflict_t
+  - xpm_delta_t
+  - xpm_depend_t
+  - xpm_depmissing_t
+  - xpm_depmod_t
+  - xpm_fileconflict_t
+  - xpm_group_t
+  - xpm_pkg_reason_t
+
+[ADDED]
+- option functions:
+  - xpm_{get,set}_eventcb()
+  - xpm_option_{get,set}_convcb()
+  - xpm_option_{get,set}_progresscb()
+- package signing functions:
+  - xpm_option_get_default_siglevel()
+  - xpm_option_set_default_siglevel()
+  - xpm_option_get_gpgdir()
+  - xpm_option_set_gpgdir()
+  - xpm_db_get_siglevel()
+  - xpm_siglist_cleanup()
+  - xpm_db_check_pgp_signature()
+  - xpm_pkg_check_pgp_signature()
+  - xpm_pkg_get_origin()
+  - xpm_pkg_get_sha256sum()
+  - xpm_pkg_get_base64_sig()
+- list functions:
+  - xpm_list_to_array()
+  - xpm_list_previous()
+- structs:
+  - xpm_backup_t
+  - xpm_file_t
+  - xpm_filelist_t
+- enums:
+  - xpm_siglevel_t
+  - xpm_sigstatus_t
+  - xpm_sigvalidity_t
+  - xpm_pkgfrom_t
+- error codes:
+    XPM_ERR_DB_INVALID, XPM_ERR_DB_INVALID_SIG, XPM_ERR_GPGME,
+    XPM_ERR_PKG_INVALID_CHECKSUM, XPM_ERR_PKG_INVALID_SIG, XPM_ERR_SIG_INVALID,
+    XPM_ERR_SIG_MISSING
+
+
+API CHANGES BETWEEN 4.0 AND 4.1
+===============================
+
+[REMOVED]
+- xpm_list_getdata()
+
+[CHANGED]
+- xpm_pkgfrom_t members are now prefixed with XPM_
+- xpm_siglevel_t - added members XPM_SIG_PACKAGE_SET, XPM_SIG_PACKAGE_TRUST_SET
+- xpm_depend_t - additional desc member
+- xpm_filelist_t - additional resolved_path member
+- xpm_pgpkey_t - added members length, revoked, pubkey_algo
+- xpm_logaction - added caller identifier argument
+- function renaming:
+  - xpm_option_get_localdb -> xpm_get_localdb
+  - xpm_option_get_syncdbs -> xpm_get_syncdbs
+  - xpm_db_register_sync -> xpm_register_syncdb
+  - xpm_db_unregister_all -> xpm_unregister_all_syncdbs
+  - xpm_db_readgroup -> xpm_db_get_group
+  - xpm_db_set_pkgreason -> xpm_pkg_set_reason (handle parameter removed)
+- xpm_time_t typedef used for all times:
+  - members of xpm_pgpkey_t
+  - return types of xpm_pkg_get_builddate and xpm_pkg_get_installdate
+- delta options now use required ratio rather than on/off:
+  - xpm_option_get_usedelta -> xpm_option_get_deltaratio
+  - xpm_option_set_usedelta -> xpm_option_set_deltaratio
+
+[ADDED]
+- tracking of how a package was validated:
+  - xpm_pkgvalidation_t
+  - xpm_pkg_get_validation()
+- adjustable signature verification levels for upgrade operations:
+  - xpm_option_get_local_file_siglevel()
+  - xpm_option_set_local_file_siglevel()
+  - xpm_option_get_remote_file_siglevel()
+  - xpm_option_set_remote_file_siglevel()
+- sync database usage functions:
+  - xpm_db_usage_t
+  - xpm_db_set_usage()
+  - xpm_db_get_usage()
+- wrapper functions for reading mtree files:
+  - xpm_pkg_mtree_open()
+  - xpm_pkg_mtree_next()
+  - xpm_pkg_mtree_close()
+- utility functions:
+  - xpm_pkg_find()
+  - xpm_pkg_compute_optionalfor()
+  - xpm_filelist_contains()
+- types:
+  - xpm_time_t
+  - xpm_errno_t
+- flags:
+    XPM_EVENT_OPTDEP_REQUIRED, XPM_EVENT_DATABASE_MISSING,
+    XPM_EVENT_KEYRING_START, XPM_EVENT_KEYRING_DONE, XPM_EVENT_KEY_DOWNLOAD_START,
+    XPM_EVENT_KEY_DOWNLOAD_DONE, XPM_PROGRESS_KEYRING_START
+
+
+API CHANGES BETWEEN 4.1 AND 4.2
+===============================
+
+[CHANGED]
+- xpm_filelist_t - removed member resolved_path
+- xpm_filelist_contains - now returns xpm_file_t
+- event callback:
+  - xpm_event_t renamed to xpm_event_type_t
+  - xpm_event_t union added
+  - xpm_event_cb now takes only an xpm_event_t parameter
+  - xpm_event_any_t, xpm_package_operation_t, xpm_event_package_operation_t,
+    xpm_event_optdep_removal_t, xpm_event_delta_patch_t, xpm_event_scriptlet_info_t,
+    xpm_event_database_missing_t, xpm_event_pkgdownload_t, xpm_event_pacnew_created_t,
+    xpm_event_pacsave_created_t, xpm_event_pacorig_created_t added
+  - XPM_EVENT_*_START -> XPM_EVENT_PACKAGE_OPERATION_START
+  - XPM_EVENT_*_DONE -> XPM_EVENT_PACKAGE_OPERATION_DONE
+- question callback:
+  - xpm_question_t renamed to xpm_question_type_t
+  - xpm_question_t union added
+  - xpm_cb_question now takes only an xpm_question_t parameter
+  - xpm_question_any_t, xpm_question_install_ignorepkg_t, xpm_question_replace_t
+    xpm_question_conflict_t, xpm_question_corrupted_t, xpm_question_remove_pkgs_t,
+    xpm_question_select_provider_t, xpm_question_import_key_t added
+
+[ADDED]
+- memory management:
+  - xpm_fileconflict_free()
+  - xpm_depmissing_free()
+  - xpm_conflict_free()
+  - xpm_dep_free()
+- database usage:
+  - xpm_db_usage_t
+  - xpm_db_set_usage()
+  - xpm_db_get_usage()
+- assume installed:
+  - xpm_option_get_assumeinstalled()
+  - xpm_option_add_assumeinstalled()
+  - xpm_option_set_assumeinstalled()
+  - xpm_option_remove_assumeinstalled()
+- using noupgrade/noextract:
+  - xpm_option_match_noupgrade()
+  - xpm_option_match_noextract()
+- utility functions:
+  - xpm_dep_from_string()
+  - xpm_pkg_should_ignore()
+  - xpm_decode_signature()
+  - xpm_extract_keyid()
+- flags:
+    XPM_EVENT_RETRIEVE_DONE, XPM_EVENT_RETRIEVE_FAILED, XPM_EVENT_PKGDOWNLOAD_START,
+    XPM_EVENT_PKGDOWNLOAD_DONE, XPM_EVENT_PKGDOWNLOAD_FAILED, XPM_EVENT_OPTDEP_REMOVAL,
+    XPM_EVENT_PACNEW_CREATED, XPM_EVENT_PACSVAE_CREATED, XPM_EVENT_PACORIG_CREATED
+
+
+API CHANGES BETWEEN 4.2 AND 5.0
+===============================
+
+[REMOVED]
+- xpm_siglevel_t - removed members XPM_SIG_PACKAGE_SET, XPM_SIG_PACKAGE_TRUST_SET
+- removed .pacorig generation:
+  - XPM_EVENT_PACORIG_CREATED
+  - xpm_event_pacorig_created_t
+  - xpm_event_t.pacorig_created
+
+[ADDED]
+- hook support:
+  - xpm_option_get_hookdirs()
+  - xpm_option_set_hookdirs()
+  - xpm_option_add_hookdir()
+  - xpm_option_remove_hookdir()
+  - xpm_event_hook_t, xpm_event_hook_run_t
+  - xpm_hook_when_t
+  - XPM_EVENT_HOOK_START, XPM_EVENT_HOOK_DONE
+  - XPM_EVENT_HOOK_RUN_START, XPM_EVENT_HOOK_RUN_DONE
+  - XPM_ERR_TRANS_HOOK_FAILED
+- different database extension support:
+  - xpm_option_get_dbext()
+  - xpm_option_set_dbext()
+- pkgbase accessor:
+  - xpm_pkg_get_base()
+- transaction events:
+  - XPM_EVENT_TRANSACTION_START, XPM_EVENT_TRANSACTION_DONE
+- database unlocking:
+  - xpm_unlock()
+
+
+API CHANGES BETWEEN 5.0 AND 5.1
+===============================
+
+[CHANGED]
+- xpm_errno_t - added member XPM_ERR_OK
+- xpm_siglevel_t - value of XPM_SIG_USE_DEFAULT changed
+- functions using bitfields return/pass an int instead of an enum:
+  - xpm_option_get_default_siglevel()
+  - xpm_option_set_default_siglevel()
+  - xpm_option_get_remote_file_siglevel()
+  - xpm_option_set_remote_file_siglevel()
+  - xpm_register_syncdb()
+  - xpm_db_get_siglevel()
+  - xpm_db_set_usage()
+  - xpm_db_get_usage()
+  - xpm_pkg_load()
+  - xpm_pkg_get_validation()
+  - xpm_trans_get_flags()
+  - xpm_trans_init()
+  - xpm_option_get_local_file_siglevel()
+  - xpm_option_set_local_file_siglevel()
+
+[ADDED]
+- overwrite support:
+  - xpm_option_get_overwrite_files()
+  - xpm_option_set_overwrite_files()
+  - xpm_option_add_overwrite_file()
+  - xpm_option_remove_overwrite_file()
+- download timeout control:
+  - xpm_option_set_disable_dl_timeout()
+- access make/checkdepends info:
+  - xpm_pkg_get_checkdepends()
+  - xpm_pkg_get_makedepends()
+- check xpm capabilities:
+  - xpm_capabilities()
+- duplicate and add to list:
+  - xpm_list_append_strdup()
+
+
+API CHANGES BETWEEN 5.1 AND 5.2
+===============================
+
+[REMOVED]
+- package delta support:
+  - xpm_delta_t
+  - xpm_event_delta_patch_t
+  - xpm_event_t union - removed xpm_event_delta_patch_t
+  - XPM_EVENT_DELTA_INTEGRITY_START, XPM_EVENT_DELTA_INTEGRITY_DONE,
+    XPM_EVENT_DELTA_PATCHES_START, XPM_EVENT_DELTA_PATCHES_DONE,
+    XPM_EVENT_DELTA_PATCH_START, XPM_EVENT_DELTA_PATCH_DONE,
+    XPM_EVENT_DELTA_PATCH_FAILED
+  - XPM_ERR_DLT_INVALID, XPM_ERR_DLT_PATCHFAILED
+  - xpm_option_get_deltaratio()
+  - xpm_option_set_deltaratio()
+  - xpm_pkg_get_deltas()
+  - xpm_pkg_unused_deltas()
+- xpm_transflag_t - removed member XPM_TRANS_FLAG_FORCE
+
+[CHANGED]
+- xpm_errno_t - added member XPM_ERR_MISSING_CAPABILITY_SIGNATURES
+- xpm_sync_newversion() replaced with xpm_sync_get_new_version() which
+  does not filter on any XPM_DB_USAGE_*.
+
+
+API CHANGES BETWEEN 5.2 AND 6.0
+===============================
+
+[REMOVED]
+- XPM_EVENT_PKGDOWNLOAD_START, XPM_EVENT_PKGDOWNLOAD_DONE, XPM_EVENT_PKGDOWNLOAD_FAILED
+- XPM_ERR_PKG_REPO_NOT_FOUND
+- old TotalDownload implementation:
+  - xpm_cb_totaldl
+  - xpm_option_get_totaldlcb()
+  - xpm_option_set_totaldlcb()
+
+[CHANGED]
+- xpm_db_update() now accepts a list of databases rather than a single database.
+- xpm_fetch_pkgurl() accepts a list of packages to download.
+- xpm_db_search() now has an additional parameter and returns success status
+- XPM_EVENT_RETRIEVE_* -> XPM_EVENT_DB_RETRIEVE_* and XPM_EVENT_PKG_RETRIEVE_*
+- xpm_cb_download pass event and data
+- multi architecture support:
+  - xpm_option_get_arch() -> xpm_option_get_architectures()
+  - xpm_option_set_arch() -> xpm_option_set_architectures()
+- xpm_db_get_servers() copies parameter data
+
+[ADDED]
+- parallel download support:
+  - xpm_option_set_parallel_downloads()
+  - xpm_option_get_parallel_downloads()
+- file download events:
+  - xpm_download_event_type_t
+  - xpm_download_event_init_t
+  - xpm_download_event_progress_t
+  - xpm_download_event_completed_t
+- download misc:
+  - XPM_DOWNLOAD_RETRY
+  - xpm_download_event_retry_t
+  - xpm_event_pkg_retrieve_t
+- multiarchitecture support:
+  - xpm_option_add_architecture()
+  - xpm_option_remove_architecture()
+- misc:
+  - xpm_pkg_get_sig()
+- callbacks add front-end provided context
+
+
+API CHANGES BETWEEN 6.0 AND 6.1
+===============================
+
+[REMOVED]
+- xpm_trans_t
+
+[CHANGED]
+- xpm_conflict_t - full package added as member, removing package name and name
+  hash members
+- xpm_question_import_key_t - holds key uid and fingerprint rather than xpm_pgpkey_t
+- xpm_pkgreason_t - added XPM_PKG_REASON_UNKNOWN
+- xpm_transflag_t - added XPM_TRANS_FLAG_NOHOOKS
+
+[ADDED]
+- extensible package data type:
+  - xpm_pkg_xdata_t
+  - xpm_pkg_get_xdata()
+- accessor functions:
+  - xpm_db_get_handle()
+  - xpm_pkg_get_handle()
+- cache server support:
+  - xpm_db_get_cache_servers()
+  - xpm_db_set_cache_servers()
+  - xpm_db_add_cache_server()
+
+
+API CHANGES BETWEEN 6.1 AND 7.0
+===============================
+
+[ADDED]
+- sandbox functions:
+  - xpm_option_get_sandboxuser()
+  - xpm_option_set_sandboxuser()
+  - xpm_option_set_disable_sandbox()
+  - xpm_sandbox_setup_child()
+
+
+API CHANGES BETWEEN 7.0 AND 7.1
+===============================
+
+[ADDED]
+Fine-grained sandbox controls:
+  - xpm_option_get_disable_sandbox_filesystem()
+  - xpm_option_set_disable_sandbox_filesystem()
+  - xpm_option_get_disable_sandbox_syscalls()
+  - xpm_option_set_disable_sandbox_syscalls()
+- Add missing accessors:
+  - xpm_option_get_disable_dl_timeout()
+  - xpm_option_get_disable_sandbox()
+- XPM_ERR_RETRUEVE_PREPARE
+
+[CHANGED]
+- error codes:
+    PM_ERR_TRANS_COMMITING renamed to PM_ERR_TRANS_COMMITTING
+- xpm_pubkey_t - removed pubkey_algo member
+- xpm_sandbox_setup_child() - added parameter to restrict syscalls

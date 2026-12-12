@@ -1,0 +1,9 @@
+libxpmbuild.pc
+xpm-build
+xpm-build-template
+xpm-db-upgrade
+xpm-key
+repo-add
+repo-elephant
+repo-remove
+*-wrapper
