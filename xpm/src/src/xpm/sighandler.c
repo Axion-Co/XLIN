@@ -21,7 +21,7 @@
 #include <signal.h>
 #include <unistd.h>
 
-#include <xpm.h>
+#include <xlinpm.h>
 
 #include "conf.h"
 #include "sighandler.h"
@@ -63,11 +63,11 @@ static void soft_interrupt_handler(int signum)
 	}
 	xwrite(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
 		sizeof(CURSOR_SHOW_ANSICODE) - 1);
-	if(xpm_trans_interrupt(config->handle) == 0) {
+	if(xlinpm_trans_interrupt(config->handle) == 0) {
 		/* a transaction is being interrupted, don't exit xpm yet. */
 		return;
 	}
-	xpm_unlock(config->handle);
+	xlinpm_unlock(config->handle);
 	/* output a newline to be sure we clear any line we may be on */
 	xwrite(STDOUT_FILENO, "\n", 1);
 	_Exit(128 + signum);

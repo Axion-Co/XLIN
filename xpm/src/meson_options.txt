@@ -8,7 +8,7 @@ option('buildstatic', type : 'boolean', value : false,
 option('root-dir', type : 'string', value : '/',
        description : 'set the location of the root operating directory')
 
-option('pkg-ext', type : 'string', value : '.pkg.tar.gz',
+option('pkg-ext', type : 'string', value : '.xpkg.tar.gz',
        description : 'set the file extension used by packages')
 
 option('src-ext', type : 'string', value : '.src.tar.gz',
@@ -20,7 +20,7 @@ option('scriptlet-shell', type : 'string', value : '/bin/sh',
 option('ldconfig', type : 'string', value : '/sbin/ldconfig',
        description : 'set the full path to ldconfig')
 
-option('buildscript', type : 'string', value : 'PKGBUILD',
+option('buildscript', type : 'string', value : 'XBUILD',
        description : 'set the build script name used by xpm-build')
 
 option('datarootdir', type : 'string', value : 'share',
@@ -52,7 +52,7 @@ option('gpgme', type : 'feature', value : 'auto',
        description : 'use GPGME for PGP signature verification')
 
 option('i18n', type : 'boolean', value : true,
-       description : 'enable localization of xpm, libxpm and scripts')
+       description : 'enable localization of xpm, libxlinpm and scripts')
 
 # tools
 option('file-seccomp', type: 'feature', value: 'auto',

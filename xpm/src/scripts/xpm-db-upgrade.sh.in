@@ -142,8 +142,8 @@ fi
 # do not let xpm run while we do this
 touch "$lockfile"
 
-if [[ -f "${dbroot}"/local/XPM_DB_VERSION ]]; then
-	db_version=$(cat "${dbroot}"/local/XPM_DB_VERSION)
+if [[ -f "${dbroot}"/local/XLINPM_DB_VERSION ]]; then
+	db_version=$(cat "${dbroot}"/local/XLINPM_DB_VERSION)
 fi
 
 if [[ -z "$db_version" ]]; then
@@ -240,7 +240,7 @@ if [[ -z "$db_version" ]]; then
 	fi
 fi
 
-echo "9" > "$dbroot"/local/XPM_DB_VERSION
+echo "9" > "$dbroot"/local/XLINPM_DB_VERSION
 
 # remove the lock file
 rm -f "$lockfile"

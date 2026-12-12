@@ -24,7 +24,7 @@ LIBXPMBUILD_INTEGRITY_GENERATE_CHECKSUM_SH=1
 XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
 
 source "$XPM_BUILD_LIBRARY/util/message.sh"
-source "$XPM_BUILD_LIBRARY/util/pkgbuild.sh"
+source "$XPM_BUILD_LIBRARY/util/xbuild.sh"
 source "$XPM_BUILD_LIBRARY/util/schema.sh"
 
 generate_one_checksum() {

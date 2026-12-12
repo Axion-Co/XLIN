@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-#   schema.sh - declare specific groups of pkgbuild variables
+#   schema.sh - declare specific groups of xbuild variables
 #
 #   Copyright (c) 2015-2025 Pacman Development Team <pacman-dev@lists.archlinux.org>
 #
@@ -28,22 +28,22 @@ source "$XPM_BUILD_LIBRARY/util/util.sh"
 
 known_hash_algos=({ck,md5,sha{1,224,256,384,512},b2})
 
-pkgbuild_schema_arrays=(arch backup checkdepends conflicts depends groups
+xbuild_schema_arrays=(arch backup checkdepends conflicts depends groups
                         license makedepends noextract optdepends options
                         provides replaces source validpgpkeys xdata
                         "${known_hash_algos[@]/%/sums}")
 
-pkgbuild_schema_strings=(changelog epoch install pkgbase pkgdesc pkgrel pkgver
+xbuild_schema_strings=(changelog epoch install pkgbase pkgdesc pkgrel pkgver
                          url)
 
-pkgbuild_schema_arch_arrays=(checkdepends conflicts depends makedepends
+xbuild_schema_arch_arrays=(checkdepends conflicts depends makedepends
                              optdepends options provides replaces source
                              "${known_hash_algos[@]/%/sums}")
 
-pkgbuild_schema_package_overrides=(pkgdesc arch url license groups depends
+xbuild_schema_package_overrides=(pkgdesc arch url license groups depends
                                    optdepends provides conflicts replaces
                                    backup options install changelog)
 
-readonly -a known_hash_algos pkgbuild_schema_arrays \
-	pkgbuild_schema_strings pkgbuild_schema_arch_arrays \
-	pkgbuild_schema_package_overrides
+readonly -a known_hash_algos xbuild_schema_arrays \
+	xbuild_schema_strings xbuild_schema_arch_arrays \
+	xbuild_schema_package_overrides

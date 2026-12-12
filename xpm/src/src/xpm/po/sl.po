@@ -498,11 +498,11 @@ msgstr "URL strežnika ni bilo mogoče dodati v podatkovno bazo '%s': %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"napaka pri inicializaciji xpm knjižnice\n"
+"napaka pri inicializaciji xlinpm knjižnice\n"
 "(root: %s: dbpath: %s)\n"
 "%s\n"
 
@@ -538,7 +538,7 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
 msgstr "Neuspel prehod preko vnosa %s za libpalm"
 
 #: src/xpm/conf.c:1038
@@ -1995,7 +1995,7 @@ msgstr ""
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
 msgstr ""
 
 #: src/util/testpkg.c:78
@@ -2015,7 +2015,7 @@ msgstr ""
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
+msgid "libxlinpm error: %s\n"
 msgstr ""
 
 #: src/util/testpkg.c:94
@@ -2025,5 +2025,5 @@ msgstr ""
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
+msgid "error releasing xlinpm\n"
 msgstr ""

@@ -462,11 +462,11 @@ msgstr "не може да се добави URL на сървъра към ба
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"неуспешно инициализиране на xpm library:\n"
+"неуспешно инициализиране на xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -502,8 +502,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Неуспешно подаване на %s към libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Неуспешно подаване на %s към libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -1947,8 +1947,8 @@ msgstr "Използване: testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "не се инициализира xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "не се инициализира xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -1967,8 +1967,8 @@ msgstr "Пакетът е невалиден.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "libxpm грешка: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "libxlinpm грешка: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -1977,5 +1977,5 @@ msgstr "Пакетът е валиден.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "грешка при освобождаване на xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "грешка при освобождаване на xlinpm\n"

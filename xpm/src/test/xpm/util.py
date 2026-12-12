@@ -23,13 +23,13 @@ import tap
 
 SELFPATH    = os.path.abspath(os.path.dirname(__file__))
 
-# XPM
+# XLINPM
 PM_ROOT     = "/"
 PM_DBPATH   = "var/lib/xpm"
 PM_SYNCDBPATH = "var/lib/xpm/sync"
 PM_LOCK     = "var/lib/xpm/db.lck"
 PM_CACHEDIR = "var/cache/xpm/pkg"
-PM_EXT_PKG  = ".pkg.tar.gz"
+PM_EXT_PKG  = ".xpkg.tar.gz"
 PM_HOOKDIR  = "etc/xpm.d/hooks"
 
 # Xpm

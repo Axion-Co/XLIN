@@ -15,7 +15,7 @@ self.cmd = ["xpm-db-upgrade",
         "--config", self.configfile() ]
 
 self.addrule("XPM_RETCODE=0")
-self.addrule("FILE_EXIST=var/lib/xpm/local/XPM_DB_VERSION")
+self.addrule("FILE_EXIST=var/lib/xpm/local/XLINPM_DB_VERSION")
 self.addrule("PKG_BACKUP=filesystem|mnt_real/subdir/foo")
 self.addrule("PKG_FILES=filesystem|mnt_real/")
 self.addrule("PKG_FILES=filesystem|mnt_real/subdir/")

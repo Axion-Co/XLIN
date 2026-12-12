@@ -34,7 +34,7 @@ Test case example:
 	           "usr/man/man1/dummy.1"]
 	self.addpkg(p)
 
-	self.args = "-U dummy-1.0-1.pkg.tar.gz"
+	self.args = "-U dummy-1.0-1.xpkg.tar.gz"
 
 	self.addrule("XPM_RETCODE=0")
 	self.addrule("PKG_EXIST=dummy")
@@ -226,7 +226,7 @@ Example:
 	newpkg.files = ["bin/dummy*"]
 	self.addpkg(newpkg)
 
-	self.args = "-U dummy-1.0-2.pkg.tar.gz"
+	self.args = "-U dummy-1.0-2.xpkg.tar.gz"
 
 In this case, package "lpkg" will install a file "bin/dummy" with "bin/dummy\n"
 as its content.  Upon package upgrade, newpkg will provide a file named

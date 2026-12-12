@@ -3,7 +3,7 @@ self.description = "Handle signal interrupts while running scriptlets/hooks"
 p1 = pmpkg("dummy")
 p1.install['post_install'] = """
 	kill -INT $PPID  # send an arbitrary signal that xpm catches
-	sleep 1          # give xpm time to close the socket if EINTR was not handled
+	sleep 1          # give xlinpm time to close the socket if EINTR was not handled
 	echo to-parent   # if the interrupt is not handled this will die with SIGPIPE
 	echo success > interrupt_was_handled
 	"""

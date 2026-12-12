@@ -67,6 +67,6 @@ Examples
 
 See Also
 --------
-linkman:xpm[8], linkman:xpm-build[8], linkman:libxpm[3]
+linkman:xpm[8], linkman:xpm-build[8], linkman:libxlinpm[3]
 
 include::footer.asciidoc[]

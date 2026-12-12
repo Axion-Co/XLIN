@@ -18,7 +18,7 @@ system. It features dependency support, package groups, install and uninstall
 scripts, and the ability to sync your local machine with a remote repository to
 automatically upgrade packages. Xpm packages are a zipped tar format.
 
-Since version 3.0.0, xpm has been the front-end to linkman:libxpm[3], the
+Since version 3.0.0, xpm has been the front-end to linkman:libxlinpm[3], the
 ``Xlin Package Management'' library. This library allows alternative
 front-ends to be written (for instance, a GUI front-end).
 
@@ -570,7 +570,7 @@ xpm -Ss ne.hack::
 xpm -S gpm::
 	Download and install gpm including dependencies.
 
-xpm -U /home/user/ceofhack-0.6-1-x86_64.pkg.tar.gz::
+xpm -U /home/user/ceofhack-0.6-1-x86_64.xpkg.tar.gz::
 	Install ceofhack-0.6-1 package from a local file.
 
 xpm -Syu::
@@ -589,7 +589,7 @@ See linkman:xpm.conf[5] for more details on configuring xpm using the
 
 See Also
 --------
-linkman:xpm-hooks[5], linkman:libxpm[3], linkman:xpm-build[8],
+linkman:xlinpm-hooks[5], linkman:libxlinpm[3], linkman:xpm-build[8],
 linkman:xpm.conf[5]
 
 include::footer.asciidoc[]

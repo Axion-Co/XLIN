@@ -21,19 +21,19 @@
 #include <stdio.h> /* printf */
 #include <stdarg.h> /* va_list */
 
-#include <xpm.h>
+#include <xlinpm.h>
 #include "util.h" /* For Localization */
 
 __attribute__((format(printf, 3, 0)))
-static void output_cb(void *ctx, xpm_loglevel_t level, const char *fmt, va_list args)
+static void output_cb(void *ctx, xlinpm_loglevel_t level, const char *fmt, va_list args)
 {
 	(void)ctx;
 	if(fmt[0] == '\0') {
 		return;
 	}
 	switch(level) {
-		case XPM_LOG_ERROR: printf(_("error: ")); break;
-		case XPM_LOG_WARNING: printf(_("warning: ")); break;
+		case XLINPM_LOG_ERROR: printf(_("error: ")); break;
+		case XLINPM_LOG_WARNING: printf(_("warning: ")); break;
 		default: return; /* skip other messages */
 	}
 	vprintf(fmt, args);
@@ -42,10 +42,10 @@ static void output_cb(void *ctx, xpm_loglevel_t level, const char *fmt, va_list 
 int main(int argc, char *argv[])
 {
 	int retval = 1; /* default = false */
-	xpm_handle_t *handle;
-	xpm_errno_t err;
-	xpm_pkg_t *pkg = NULL;
-	const int siglevel = XPM_SIG_PACKAGE | XPM_SIG_PACKAGE_OPTIONAL;
+	xlinpm_handle_t *handle;
+	xlinpm_errno_t err;
+	xlinpm_pkg_t *pkg = NULL;
+	const int siglevel = XLINPM_SIG_PACKAGE | XLINPM_SIG_PACKAGE_OPTIONAL;
 
 #if defined(ENABLE_NLS)
 	bindtextdomain(PACKAGE, LOCALEDIR);
@@ -58,45 +58,45 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	handle = xpm_initialize(ROOTDIR, DBPATH, &err);
+	handle = xlinpm_initialize(ROOTDIR, DBPATH, &err);
 	if(!handle) {
-		fprintf(stderr, _("cannot initialize xpm: %s\n"), xpm_strerror(err));
+		fprintf(stderr, _("cannot initialize xlinpm: %s\n"), xlinpm_strerror(err));
 		return 1;
 	}
 
-	/* let us get log messages from libxpm */
-	xpm_option_set_logcb(handle, output_cb, NULL);
+	/* let us get log messages from libxlinpm */
+	xlinpm_option_set_logcb(handle, output_cb, NULL);
 
 	/* set gpgdir to default */
-	xpm_option_set_gpgdir(handle, GPGDIR);
+	xlinpm_option_set_gpgdir(handle, GPGDIR);
 
-	if(xpm_pkg_load(handle, argv[1], 1, siglevel, &pkg) == -1
+	if(xlinpm_pkg_load(handle, argv[1], 1, siglevel, &pkg) == -1
 			|| pkg == NULL) {
-		err = xpm_errno(handle);
+		err = xlinpm_errno(handle);
 		switch(err) {
-			case XPM_ERR_PKG_NOT_FOUND:
+			case XLINPM_ERR_PKG_NOT_FOUND:
 				printf(_("Cannot find the given file.\n"));
 				break;
-			case XPM_ERR_PKG_OPEN:
+			case XLINPM_ERR_PKG_OPEN:
 				printf(_("Cannot open the given file.\n"));
 				break;
-			case XPM_ERR_LIBARCHIVE:
-			case XPM_ERR_PKG_INVALID:
+			case XLINPM_ERR_LIBARCHIVE:
+			case XLINPM_ERR_PKG_INVALID:
 				printf(_("Package is invalid.\n"));
 				break;
 			default:
-				printf(_("libxpm error: %s\n"), xpm_strerror(err));
+				printf(_("libxlinpm error: %s\n"), xlinpm_strerror(err));
 				break;
 		}
 		retval = 1;
 	} else {
-		xpm_pkg_free(pkg);
+		xlinpm_pkg_free(pkg);
 		printf(_("Package is valid.\n"));
 		retval = 0;
 	}
 
-	if(xpm_release(handle) == -1) {
-		fprintf(stderr, _("error releasing xpm\n"));
+	if(xlinpm_release(handle) == -1) {
+		fprintf(stderr, _("error releasing xlinpm\n"));
 	}
 
 	return retval;

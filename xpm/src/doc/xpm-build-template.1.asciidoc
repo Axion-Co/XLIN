@@ -14,13 +14,13 @@ Synopsis
 Description
 -----------
 'xpm-build-template' is a script to ease the work of maintaining multiple similar
-PKGBUILDs.  It allows you to move most of the code from the PKGBUILD into a
-template file and uses markers to allow in-place updating of existing PKGBUILDs
+XBUILDs.  It allows you to move most of the code from the XBUILD into a
+template file and uses markers to allow in-place updating of existing XBUILDs
 if the template has been changed.
 
-Template files can contain any code allowed in a PKGBUILD. You can think of
+Template files can contain any code allowed in a XBUILD. You can think of
 them like external files included with "." or "source", but they will be
-inlined into the PKGBUILD by 'xpm-build-template' so you do not depend on the
+inlined into the XBUILD by 'xpm-build-template' so you do not depend on the
 template file when building the package.
 
 Markers are bash comments in the form of:
@@ -46,13 +46,13 @@ Template files should be stored in one directory and filenames should be
 pointing to the most recent template. If the version is not set in the marker,
 'xpm-build-template' will automatically use the target of "$template_name.template",
 otherwise the specified version will be used.  This allows for easier
-verification of untrusted PKGBUILDs if the template is trusted. You verify the
+verification of untrusted XBUILDs if the template is trusted. You verify the
 non-template code and then use a command similar to this:
 
-	diff -u <(xpm-build-template -o -) PKGBUILD
+	diff -u <(xpm-build-template -o -) XBUILD
 
 Template files may also contain markers leading to nested templates in the
-resulting PKGBUILD. If you use markers in a template, please set the version
+resulting XBUILD. If you use markers in a template, please set the version
 you used/tested with in the start/input marker so other people can properly
 recreate from templates.
 
@@ -74,7 +74,7 @@ Options
 	take precedence.
 
 
-Example PKGBUILD
+Example XBUILD
 ----------------
 
 	pkgname=perl-config-simple
@@ -113,6 +113,6 @@ Example PKGBUILD
 
 See Also
 --------
-linkman:xpm-build[8], linkman:PKGBUILD[5]
+linkman:xpm-build[8], linkman:XBUILD[5]
 
 include::footer.asciidoc[]

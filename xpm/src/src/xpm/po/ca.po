@@ -476,11 +476,11 @@ msgstr ""
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"ha fallat iniciar la biblioteca xpm:\n"
+"ha fallat iniciar la biblioteca xlinpm:\n"
 "(arrel: %s, camí de la base de dades: %s)\n"
 "%s\n"
 
@@ -518,8 +518,8 @@ msgstr "problema en configurar l'usuari de baixada %s (l'usuari no existeix)\n"
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Ha fallat passar l'entrada %s a libxpm."
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Ha fallat passar l'entrada %s a libxlinpm."
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2031,8 +2031,8 @@ msgstr "Ús: testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "no es pot iniciar xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "no es pot iniciar xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2051,8 +2051,8 @@ msgstr "El paquet no és vàlid.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "error de libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "error de libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2061,5 +2061,5 @@ msgstr "El paquet no és vàlid.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "error en alliberar xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "error en alliberar xlinpm\n"

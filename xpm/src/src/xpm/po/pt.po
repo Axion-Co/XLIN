@@ -491,11 +491,11 @@ msgstr "não foi possível registrar a URL da base de dados '%s': %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"Falha ao inicializar a biblioteca xpm:\n"
+"Falha ao inicializar a biblioteca xlinpm:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -531,8 +531,8 @@ msgstr "problema ao definir DownloadUser '%s' (utilizador não existe)\n"
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Falha so passar a entrada %s para libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Falha so passar a entrada %s para libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2037,8 +2037,8 @@ msgstr "Utilização: testpkg <package file> \n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "Não é possível inicializar o xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "Não é possível inicializar o xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2057,8 +2057,8 @@ msgstr "O pacote é inválido.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "Erro libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "Erro libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2067,5 +2067,5 @@ msgstr "O pacote é válido.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "Erro ao libertar xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "Erro ao libertar xlinpm\n"

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# vercmptest - a test suite for the vercmp/libxpm program
+# vercmptest - a test suite for the vercmp/libxlinpm program
 #
 #   Copyright (c) 2009-2025 by Pacman Development Team <pacman-dev@lists.archlinux.org>
 #   Copyright (c) 2008 by Dan McGee <dan@archlinux.org>

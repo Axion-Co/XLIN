@@ -22,8 +22,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
@@ -31,29 +31,29 @@
 #include "util.h"
 
 /* add targets to the created transaction */
-static int load_packages(xpm_list_t *targets, int siglevel)
+static int load_packages(xlinpm_list_t *targets, int siglevel)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	int retval = 0;
 
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		const char *targ = i->data;
-		xpm_pkg_t *pkg;
+		xlinpm_pkg_t *pkg;
 
-		if(xpm_pkg_load(config->handle, targ, 1, siglevel, &pkg) != 0) {
-			pm_printf(XPM_LOG_ERROR, "'%s': %s\n",
-					targ, xpm_strerror(xpm_errno(config->handle)));
+		if(xlinpm_pkg_load(config->handle, targ, 1, siglevel, &pkg) != 0) {
+			pm_printf(XLINPM_LOG_ERROR, "'%s': %s\n",
+					targ, xlinpm_strerror(xlinpm_errno(config->handle)));
 			retval = 1;
 			continue;
 		}
-		if(xpm_add_pkg(config->handle, pkg) == -1) {
-			pm_printf(XPM_LOG_ERROR, "'%s': %s\n",
-					targ, xpm_strerror(xpm_errno(config->handle)));
-			xpm_pkg_free(pkg);
+		if(xlinpm_add_pkg(config->handle, pkg) == -1) {
+			pm_printf(XLINPM_LOG_ERROR, "'%s': %s\n",
+					targ, xlinpm_strerror(xlinpm_errno(config->handle)));
+			xlinpm_pkg_free(pkg);
 			retval = 1;
 			continue;
 		}
-		config->explicit_adds = xpm_list_add(config->explicit_adds, pkg);
+		config->explicit_adds = xlinpm_list_add(config->explicit_adds, pkg);
 	}
 	return retval;
 }
@@ -65,29 +65,29 @@ static int load_packages(xpm_list_t *targets, int siglevel)
  *
  * @return 0 on success, 1 on failure
  */
-int xpm_upgrade(xpm_list_t *targets)
+int xpm_upgrade(xlinpm_list_t *targets)
 {
 	int retval = 0;
-	xpm_list_t *remote_targets = NULL, *fetched_files = NULL;
-	xpm_list_t *local_targets = NULL;
-	xpm_list_t *i;
+	xlinpm_list_t *remote_targets = NULL, *fetched_files = NULL;
+	xlinpm_list_t *local_targets = NULL;
+	xlinpm_list_t *i;
 
 	if(targets == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
 		return 1;
 	}
 
 	/* carve out remote targets and move it into a separate list */
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		if(strstr(i->data, "://")) {
-			remote_targets = xpm_list_add(remote_targets, i->data);
+			remote_targets = xlinpm_list_add(remote_targets, i->data);
 		} else {
-			local_targets = xpm_list_add(local_targets, i->data);
+			local_targets = xlinpm_list_add(local_targets, i->data);
 		}
 	}
 
 	if(remote_targets) {
-		retval = xpm_fetch_pkgurl(config->handle, remote_targets, &fetched_files);
+		retval = xlinpm_fetch_pkgurl(config->handle, remote_targets, &fetched_files);
 		if(retval) {
 			goto fail_free;
 		}
@@ -102,15 +102,15 @@ int xpm_upgrade(xpm_list_t *targets)
 	if(!config->print) {
 		printf(_("loading packages...\n"));
 	}
-	retval |= load_packages(local_targets, xpm_option_get_local_file_siglevel(config->handle));
-	retval |= load_packages(fetched_files, xpm_option_get_remote_file_siglevel(config->handle));
+	retval |= load_packages(local_targets, xlinpm_option_get_local_file_siglevel(config->handle));
+	retval |= load_packages(fetched_files, xlinpm_option_get_remote_file_siglevel(config->handle));
 
 	if(retval) {
 		goto fail_release;
 	}
 
-	xpm_list_free(remote_targets);
-	xpm_list_free(local_targets);
+	xlinpm_list_free(remote_targets);
+	xlinpm_list_free(local_targets);
 	FREELIST(fetched_files);
 
 	/* now that targets are resolved, we can hand it all off to the sync code */
@@ -119,8 +119,8 @@ int xpm_upgrade(xpm_list_t *targets)
 fail_release:
 	trans_release();
 fail_free:
-	xpm_list_free(remote_targets);
-	xpm_list_free(local_targets);
+	xlinpm_list_free(remote_targets);
+	xlinpm_list_free(local_targets);
 	FREELIST(fetched_files);
 
 	return retval;

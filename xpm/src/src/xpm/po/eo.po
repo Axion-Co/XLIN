@@ -474,7 +474,7 @@ msgstr "ne eblis aldoni servilan retejadreson al datumbazo '%s': %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
@@ -511,8 +511,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Malsukcesis pasi eron %s al libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Malsukcesis pasi eron %s al libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -1976,8 +1976,8 @@ msgstr "Uzo: testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "ne eblas pravalorizi xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "ne eblas pravalorizi xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -1996,8 +1996,8 @@ msgstr "La pakaĵo estas nevalida.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "eraro libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "eraro libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2006,5 +2006,5 @@ msgstr "La pakaĵo estas valida.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "eraro eldonante xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "eraro eldonante xlinpm\n"

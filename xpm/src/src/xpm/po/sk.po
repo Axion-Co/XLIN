@@ -488,11 +488,11 @@ msgstr "nebolo možné pridať URL servera k databáze '%s': %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"zlyhala inicializácia knižnice xpm:\n"
+"zlyhala inicializácia knižnice xlinpm:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -528,8 +528,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Nepodarilo sa predať záznam %s do libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Nepodarilo sa predať záznam %s do libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2000,8 +2000,8 @@ msgstr "Použitie: testpkg <súbor balíčka>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "chyba pri inicializácii xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "chyba pri inicializácii xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2020,8 +2020,8 @@ msgstr "Balíček je neplatný.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "chyba libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "chyba libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2030,5 +2030,5 @@ msgstr "Balíček je platný.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "chyba uvolňovania xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "chyba uvolňovania xlinpm\n"

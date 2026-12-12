@@ -463,11 +463,11 @@ msgstr "server URL-u verilənlər bazasına əlavə edilə bilmədi '%s': %s (%s
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"xpm kitabxanası başladıla bilmədi:\n"
+"xlinpm kitabxanası başladıla bilmədi:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -503,8 +503,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "%s yazısı libxpm kitabxanasına ötürülə bilmədi"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "%s yazısı libxlinpm kitabxanasına ötürülə bilmədi"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -1982,8 +1982,8 @@ msgstr "İstifadəsi: testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "xpm başladıla bilmır: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "xlinpm başladıla bilmır: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2002,8 +2002,8 @@ msgstr "Paket səhvdir.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "libxpm xətası: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "libxlinpm xətası: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2012,5 +2012,5 @@ msgstr "Paket etibarlıdır.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "xpm buraxılışı xətası\n"
+msgid "error releasing xlinpm\n"
+msgstr "xlinpm buraxılışı xətası\n"

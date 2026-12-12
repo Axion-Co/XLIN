@@ -10,7 +10,7 @@ project('xpm',
         ],
         meson_version : '>= 0.61')
 
-libxpm_version = '16.0.0'
+libxlinpm_version = '16.0.0'
 
 cc = meson.get_compiler('c')
 
@@ -67,8 +67,8 @@ conf.set_quoted('PACKAGE_VERSION', PACKAGE_VERSION)
 conf.set_quoted('LOCALEDIR', LOCALEDIR)
 conf.set_quoted('SCRIPTLET_SHELL', get_option('scriptlet-shell'))
 conf.set_quoted('LDCONFIG', LDCONFIG)
-conf.set_quoted('LIB_VERSION', libxpm_version)
-conf.set_quoted('SYSHOOKDIR', join_paths(DATAROOTDIR, 'libxpm/hooks/'))
+conf.set_quoted('LIB_VERSION', libxlinpm_version)
+conf.set_quoted('SYSHOOKDIR', join_paths(DATAROOTDIR, 'libxlinpm/hooks/'))
 conf.set_quoted('CONFFILE', join_paths(SYSCONFDIR, 'xpm.conf'))
 conf.set_quoted('DBPATH', join_paths(LOCALSTATEDIR, 'lib/xpm/'))
 conf.set_quoted('GPGDIR', join_paths(SYSCONFDIR, 'xpm.d/gnupg/'))
@@ -301,7 +301,7 @@ substs.set('STRIP_SHARED', strip_shared)
 substs.set('STRIP_STATIC', strip_static)
 substs.set('BSDTAR_NO_READ_SPARSE', bsdtar_no_read_sparse)
 
-subdir('lib/libxpm')
+subdir('lib/libxlinpm')
 subdir('src/common')
 subdir('src/xpm')
 subdir('src/util')
@@ -310,7 +310,7 @@ subdir('scripts')
 # Internationalization
 if get_option('i18n')
   i18n = import('i18n')
-  subdir('lib/libxpm/po')
+  subdir('lib/libxlinpm/po')
   subdir('src/xpm/po')
   subdir('scripts/po')
 endif
@@ -323,7 +323,7 @@ if build_doc
   subdir('doc')
 endif
 
-includes = include_directories('src/common', 'lib/libxpm')
+includes = include_directories('src/common', 'lib/libxlinpm')
 
 libcommon = static_library(
   'common',
@@ -332,35 +332,35 @@ libcommon = static_library(
   gnu_symbol_visibility : 'hidden',
   install : false)
 
-xpm_deps = [crypto_provider, libarchive, libcurl, libintl, libseccomp, gpgme]
+xlinpm_deps = [crypto_provider, libarchive, libcurl, libintl, libseccomp, gpgme]
 
-libxpm_a = static_library(
-  'xpm_objlib',
-  libxpm_sources,
+libxlinpm_a = static_library(
+  'xlinpm_objlib',
+  libxlinpm_sources,
   # https://github.com/mesonbuild/meson/issues/3937
   objects : libcommon.extract_all_objects(recursive: true),
   include_directories : includes,
   gnu_symbol_visibility : 'hidden',
-  dependencies : xpm_deps)
+  dependencies : xlinpm_deps)
 
-libxpm = library(
-  'xpm',
-  version : libxpm_version,
-  objects: libxpm_a.extract_all_objects(recursive: true),
+libxlinpm = library(
+  'xlinpm',
+  version : libxlinpm_version,
+  objects: libxlinpm_a.extract_all_objects(recursive: true),
   include_directories : includes,
-  dependencies : xpm_deps,
+  dependencies : xlinpm_deps,
   install : true)
 
 install_headers(
-  'lib/libxpm/xpm.h',
-  'lib/libxpm/xpm_list.h')
+  'lib/libxlinpm/xlinpm.h',
+  'lib/libxlinpm/xlinpm_list.h')
 
 pkgconfig = import('pkgconfig')
 pkgconfig.generate(
-  libxpm,
-  name : 'libxpm',
+  libxlinpm,
+  name : 'libxlinpm',
   description : 'Xlin package management library',
-  version : libxpm_version,
+  version : libxlinpm_version,
   url : 'https://github.com/Axion-Co/XLIN/tree/main/xpm',
   extra_cflags: [ '-D_FILE_OFFSET_BITS=64' ],
 )
@@ -369,7 +369,7 @@ xpm_bin = executable(
   'xpm',
   xpm_sources,
   include_directories : includes,
-  link_with : [libxpm, libcommon],
+  link_with : [libxlinpm, libcommon],
   dependencies : [libarchive],
   install : true,
 )
@@ -378,7 +378,7 @@ executable(
   'xpm-conf',
   xpm_conf_sources,
   include_directories : includes,
-  link_with : [libxpm, libcommon],
+  link_with : [libxlinpm, libcommon],
   dependencies : [libarchive],
   install : true,
 )
@@ -387,7 +387,7 @@ executable(
   'testpkg',
   testpkg_sources,
   include_directories : includes,
-  link_with : [libxpm],
+  link_with : [libxlinpm],
   dependencies : [libarchive],
   install : true,
 )
@@ -396,7 +396,7 @@ executable(
   'vercmp',
   vercmp_sources,
   include_directories : includes,
-  link_with : [libxpm_a],
+  link_with : [libxlinpm_a],
   install : true,
 )
 
@@ -442,9 +442,9 @@ configure_file(
   install_dir : SYSCONFDIR)
 
 install_data(
-  'proto/PKGBUILD-split.proto',
-  'proto/PKGBUILD-vcs.proto',
-  'proto/PKGBUILD.proto',
+  'proto/XBUILD-split.proto',
+  'proto/XBUILD-vcs.proto',
+  'proto/XBUILD.proto',
   'proto/proto.install',
   install_dir : join_paths(DATAROOTDIR, 'xpm'))
 
@@ -452,7 +452,7 @@ foreach path : [
 	join_paths(LOCALSTATEDIR, 'lib/xpm/'),
 	join_paths(LOCALSTATEDIR, 'cache/xpm/pkg/'),
 	join_paths(DATAROOTDIR, 'xpm-build-template/'),
-	join_paths(DATAROOTDIR, 'libxpm/hooks/'),
+	join_paths(DATAROOTDIR, 'libxlinpm/hooks/'),
 	]
 	meson.add_install_script('sh', '-c', 'mkdir -p "$DESTDIR/@0@"'.format(path))
 endforeach
@@ -483,7 +483,7 @@ message('\n    '.join([
   '   Host Type               : @0@'.format(chost),
   '   File inode command      : @0@'.format(inodecmd),
   '   File seccomp command    : @0@'.format(filecmd),
-  '   libxpm version         : @0@'.format(libxpm_version),
+  '   libxlinpm version         : @0@'.format(libxlinpm_version),
   '   xpm version          : @0@'.format(PACKAGE_VERSION),
   '',
   'Directory and file information:',

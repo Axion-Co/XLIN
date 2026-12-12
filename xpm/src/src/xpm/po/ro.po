@@ -487,11 +487,11 @@ msgstr ""
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"eșec la inițializarea bibliotecii xpm:\n"
+"eșec la inițializarea bibliotecii xlinpm:\n"
 "(rădăcină: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -527,8 +527,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Eșec la transmiterea intrării %s către libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Eșec la transmiterea intrării %s către libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2015,8 +2015,8 @@ msgstr "Utilizare: testpkg<package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "xpm nu poate fi inițializat: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "xlinpm nu poate fi inițializat: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2035,8 +2035,8 @@ msgstr "Pachetul este nevalid.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "eroare libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "eroare libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2045,5 +2045,5 @@ msgstr "Pachetul este valid.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "eroare la eliberarea xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "eroare la eliberarea xlinpm\n"

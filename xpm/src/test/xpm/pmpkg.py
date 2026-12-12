@@ -111,7 +111,7 @@ class pmpkg(object):
         """
         archive_files = []
 
-        # .PKGINFO
+        # .XPKGINFO
         data = ["pkgname = %s" % self.name]
         data.append("pkgver = %s" % self.version)
         data.append("pkgdesc = %s" % self.desc)
@@ -137,7 +137,7 @@ class pmpkg(object):
             data.append("provides = %s" % i)
         for i in self.backup:
             data.append("backup = %s" % i)
-        archive_files.append((".PKGINFO", "\n".join(data)))
+        archive_files.append((".XPKGINFO", "\n".join(data)))
 
         # .INSTALL
         if any(self.install.values()):

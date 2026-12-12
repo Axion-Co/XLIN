@@ -23,25 +23,25 @@
 #include <stdbool.h>
 #include <sys/types.h> /* off_t */
 
-#include <xpm.h>
+#include <xlinpm.h>
 
-/* callback to handle messages/notifications from libxpm */
-void cb_event(void *ctx, xpm_event_t *event);
+/* callback to handle messages/notifications from libxlinpm */
+void cb_event(void *ctx, xlinpm_event_t *event);
 
-/* callback to handle questions from libxpm (yes/no) */
-void cb_question(void *ctx, xpm_question_t *question);
+/* callback to handle questions from libxlinpm (yes/no) */
+void cb_question(void *ctx, xlinpm_question_t *question);
 
 /* callback to handle display of progress */
-void cb_progress(void *ctx, xpm_progress_t event, const char *pkgname,
+void cb_progress(void *ctx, xlinpm_progress_t event, const char *pkgname,
 		int percent, size_t howmany, size_t remain);
 
 /* callback to handle display of download progress */
-void cb_download(void *ctx, const char *filename, xpm_download_event_type_t event,
+void cb_download(void *ctx, const char *filename, xlinpm_download_event_type_t event,
 		void *data);
 
 /* callback to handle messages/notifications from xpm library */
 __attribute__((format(printf, 3, 0)))
-void cb_log(void *ctx, xpm_loglevel_t level, const char *fmt, va_list args);
+void cb_log(void *ctx, xlinpm_loglevel_t level, const char *fmt, va_list args);
 
 /* specify if multibar UI should move completed bars to the top of the screen */
 void multibar_move_completed_up(bool value);

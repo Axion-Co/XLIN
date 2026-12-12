@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-#   srcinfo.sh - functions for writing .SRCINFO files
+#   srcinfo.sh - functions for writing .XSRCINFO files
 #
 #   Copyright (c) 2014-2025 Pacman Development Team <pacman-dev@lists.archlinux.org>
 #
@@ -18,12 +18,12 @@
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-[[ -n "$LIBXPMBUILD_SRCINFO_SH" ]] && return
-LIBXPMBUILD_SRCINFO_SH=1
+[[ -n "$LIBXPMBUILD_XSRCINFO_SH" ]] && return
+LIBXPMBUILD_XSRCINFO_SH=1
 
 XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
 
-source "$XPM_BUILD_LIBRARY/util/pkgbuild.sh"
+source "$XPM_BUILD_LIBRARY/util/xbuild.sh"
 source "$XPM_BUILD_LIBRARY/util/schema.sh"
 
 srcinfo_open_section() {
@@ -54,14 +54,14 @@ srcinfo_write_attr() {
 	printf "\t$attrname = %s\n" "${attrvalues[@]}"
 }
 
-pkgbuild_extract_to_srcinfo() {
+xbuild_extract_to_srcinfo() {
 	# $1: pkgname
 	# $2: attr name
 	# $3: multivalued
 
 	local pkgname=$1 attrname=$2 isarray=$3 outvalue=
 
-	if get_pkgbuild_attribute "$pkgname" "$attrname" "$isarray" 'outvalue'; then
+	if get_xbuild_attribute "$pkgname" "$attrname" "$isarray" 'outvalue'; then
 		srcinfo_write_attr "$attrname" "${outvalue[@]}"
 	fi
 }
@@ -73,20 +73,20 @@ srcinfo_write_section_details() {
 	                              "${known_hash_algos[@]/%/sums}")
 
 	for attr in "${singlevalued[@]}"; do
-		pkgbuild_extract_to_srcinfo "$1" "$attr" 0
+		xbuild_extract_to_srcinfo "$1" "$attr" 0
 	done
 
 	for attr in "${multivalued[@]}"; do
-		pkgbuild_extract_to_srcinfo "$1" "$attr" 1
+		xbuild_extract_to_srcinfo "$1" "$attr" 1
 	done
 
-	get_pkgbuild_attribute "$1" 'arch' 1 'package_arch'
+	get_xbuild_attribute "$1" 'arch' 1 'package_arch'
 	for a in "${package_arch[@]}"; do
 		# 'any' is special. there's no support for, e.g. depends_any.
 		[[ $a = any ]] && continue
 
 		for attr in "${multivalued_arch_attrs[@]}"; do
-			pkgbuild_extract_to_srcinfo "$1" "${attr}_$a" 1
+			xbuild_extract_to_srcinfo "$1" "${attr}_$a" 1
 		done
 	done
 }

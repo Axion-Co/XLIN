@@ -24,7 +24,7 @@ Coding Style
 [source,C]
 -------------------------------------------
 for(lp = list; lp; lp = lp->next) {
-  newlist = _xpm_list_add(newlist, strdup(lp->data));
+  newlist = _xlinpm_list_add(newlist, strdup(lp->data));
 }
 
 while(it) {
@@ -45,9 +45,9 @@ while(it) {
 +
 [source,C]
 -------------------------------------------
-xpm_list_t *xpm_list_add(xpm_list_t *list, void *data)
+xlinpm_list_t *xlinpm_list_add(xlinpm_list_t *list, void *data)
 {
-  xpm_list_t *ptr, *lp;
+  xlinpm_list_t *ptr, *lp;
 
   ptr = list;
   if(ptr == NULL) {
@@ -93,7 +93,7 @@ xpm_list_t *xpm_list_add(xpm_list_t *list, void *data)
 8.  Declare all variables at the start of the block.
 [source,C]
 -------------------------------------------
-int SYMEXPORT xpm_db_remove_server(xpm_db_t *db, const char *url)
+int SYMEXPORT xlinpm_db_remove_server(xlinpm_db_t *db, const char *url)
 {
   char *newurl, *vdata = NULL;
 
@@ -116,7 +116,7 @@ int SYMEXPORT xpm_db_remove_server(xpm_db_t *db, const char *url)
 
 [source,C]
 -------------------------------------------
-int SYMEXPORT xpm_db_remove_server(xpm_db_t *db, const char *url)
+int SYMEXPORT xlinpm_db_remove_server(xlinpm_db_t *db, const char *url)
 {
   char *newurl = url;
 
@@ -152,14 +152,14 @@ general pattern, including blank lines:
 #include <...>
 -------------------------------------------
 
-Follow this with some more headers, depending on whether the file is in libxpm
-or xpm proper. For libxpm:
+Follow this with some more headers, depending on whether the file is in libxlinpm
+or xpm proper. For libxlinpm:
 
 [source,C]
 -------------------------------------------
-/* libxpm */
+/* libxlinpm */
 #include "yourfile.h"
-#include "xpm_list.h"
+#include "xlinpm_list.h"
 #include "anythingelse.h"
 -------------------------------------------
 
@@ -167,8 +167,8 @@ For xpm:
 
 [source,C]
 -------------------------------------------
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "yourfile.h"

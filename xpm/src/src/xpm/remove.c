@@ -22,8 +22,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
@@ -37,34 +37,34 @@ static int fnmatch_cmp(const void *pattern, const void *string)
 
 static int remove_target(const char *target)
 {
-	xpm_pkg_t *pkg;
-	xpm_db_t *db_local = xpm_get_localdb(config->handle);
-	xpm_list_t *p;
+	xlinpm_pkg_t *pkg;
+	xlinpm_db_t *db_local = xlinpm_get_localdb(config->handle);
+	xlinpm_list_t *p;
 
-	if((pkg = xpm_db_get_pkg(db_local, target)) != NULL) {
-		if(xpm_remove_pkg(config->handle, pkg) == -1) {
-			xpm_errno_t err = xpm_errno(config->handle);
-			pm_printf(XPM_LOG_ERROR, "'%s': %s\n", target, xpm_strerror(err));
+	if((pkg = xlinpm_db_get_pkg(db_local, target)) != NULL) {
+		if(xlinpm_remove_pkg(config->handle, pkg) == -1) {
+			xlinpm_errno_t err = xlinpm_errno(config->handle);
+			pm_printf(XLINPM_LOG_ERROR, "'%s': %s\n", target, xlinpm_strerror(err));
 			return -1;
 		}
-		config->explicit_removes = xpm_list_add(config->explicit_removes, pkg);
+		config->explicit_removes = xlinpm_list_add(config->explicit_removes, pkg);
 		return 0;
 	}
 
 		/* fallback to group */
-	xpm_group_t *grp = xpm_db_get_group(db_local, target);
+	xlinpm_group_t *grp = xlinpm_db_get_group(db_local, target);
 	if(grp == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("target not found: %s\n"), target);
+		pm_printf(XLINPM_LOG_ERROR, _("target not found: %s\n"), target);
 		return -1;
 	}
-	for(p = grp->packages; p; p = xpm_list_next(p)) {
+	for(p = grp->packages; p; p = xlinpm_list_next(p)) {
 		pkg = p->data;
-		if(xpm_remove_pkg(config->handle, pkg) == -1) {
-			pm_printf(XPM_LOG_ERROR, "'%s': %s\n", target,
-					xpm_strerror(xpm_errno(config->handle)));
+		if(xlinpm_remove_pkg(config->handle, pkg) == -1) {
+			pm_printf(XLINPM_LOG_ERROR, "'%s': %s\n", target,
+					xlinpm_strerror(xlinpm_errno(config->handle)));
 			return -1;
 		}
-		config->explicit_removes = xpm_list_add(config->explicit_removes, pkg);
+		config->explicit_removes = xlinpm_list_add(config->explicit_removes, pkg);
 	}
 	return 0;
 }
@@ -76,13 +76,13 @@ static int remove_target(const char *target)
  *
  * @return 0 on success, 1 on failure
  */
-int xpm_remove(xpm_list_t *targets)
+int xpm_remove(xlinpm_list_t *targets)
 {
 	int retval = 0;
-	xpm_list_t *i, *data = NULL;
+	xlinpm_list_t *i, *data = NULL;
 
 	if(targets == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
 		return 1;
 	}
 
@@ -92,7 +92,7 @@ int xpm_remove(xpm_list_t *targets)
 	}
 
 	/* Step 1: add targets to the created transaction */
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		char *target = i->data;
 		if(strncmp(target, "local/", 6) == 0) {
 			target += 6;
@@ -107,36 +107,36 @@ int xpm_remove(xpm_list_t *targets)
 	}
 
 	/* Step 2: prepare the transaction based on its type, targets and flags */
-	if(xpm_trans_prepare(config->handle, &data) == -1) {
-		xpm_errno_t err = xpm_errno(config->handle);
-		pm_printf(XPM_LOG_ERROR, _("failed to prepare transaction (%s)\n"),
-		        xpm_strerror(err));
+	if(xlinpm_trans_prepare(config->handle, &data) == -1) {
+		xlinpm_errno_t err = xlinpm_errno(config->handle);
+		pm_printf(XLINPM_LOG_ERROR, _("failed to prepare transaction (%s)\n"),
+		        xlinpm_strerror(err));
 		switch(err) {
-			case XPM_ERR_UNSATISFIED_DEPS:
-				for(i = data; i; i = xpm_list_next(i)) {
-					xpm_depmissing_t *miss = i->data;
-					char *depstring = xpm_dep_compute_string(miss->depend);
+			case XLINPM_ERR_UNSATISFIED_DEPS:
+				for(i = data; i; i = xlinpm_list_next(i)) {
+					xlinpm_depmissing_t *miss = i->data;
+					char *depstring = xlinpm_dep_compute_string(miss->depend);
 					colon_printf(_("removing %s breaks dependency '%s' required by %s\n"),
 							miss->causingpkg, depstring, miss->target);
 					free(depstring);
-					xpm_depmissing_free(miss);
+					xlinpm_depmissing_free(miss);
 				}
 				break;
 			default:
 				break;
 		}
-		xpm_list_free(data);
+		xlinpm_list_free(data);
 		retval = 1;
 		goto cleanup;
 	}
 
 	/* Search for holdpkg in target list */
 	int holdpkg = 0;
-	for(i = xpm_trans_get_remove(config->handle); i; i = xpm_list_next(i)) {
-		xpm_pkg_t *pkg = i->data;
-		if(xpm_list_find(config->holdpkg, xpm_pkg_get_name(pkg), fnmatch_cmp)) {
-			pm_printf(XPM_LOG_WARNING, _("%s is designated as a HoldPkg.\n"),
-							xpm_pkg_get_name(pkg));
+	for(i = xlinpm_trans_get_remove(config->handle); i; i = xlinpm_list_next(i)) {
+		xlinpm_pkg_t *pkg = i->data;
+		if(xlinpm_list_find(config->holdpkg, xlinpm_pkg_get_name(pkg), fnmatch_cmp)) {
+			pm_printf(XLINPM_LOG_WARNING, _("%s is designated as a HoldPkg.\n"),
+							xlinpm_pkg_get_name(pkg));
 			holdpkg = 1;
 		}
 	}
@@ -146,7 +146,7 @@ int xpm_remove(xpm_list_t *targets)
 	}
 
 	/* Step 3: actually perform the removal */
-	xpm_list_t *pkglist = xpm_trans_get_remove(config->handle);
+	xlinpm_list_t *pkglist = xlinpm_trans_get_remove(config->handle);
 	if(pkglist == NULL) {
 		printf(_(" there is nothing to do\n"));
 		goto cleanup; /* we are done */
@@ -165,9 +165,9 @@ int xpm_remove(xpm_list_t *targets)
 		goto cleanup;
 	}
 
-	if(xpm_trans_commit(config->handle, &data) == -1) {
-		pm_printf(XPM_LOG_ERROR, _("failed to commit transaction (%s)\n"),
-		        xpm_strerror(xpm_errno(config->handle)));
+	if(xlinpm_trans_commit(config->handle, &data) == -1) {
+		pm_printf(XLINPM_LOG_ERROR, _("failed to commit transaction (%s)\n"),
+		        xlinpm_strerror(xlinpm_errno(config->handle)));
 		retval = 1;
 	}
 

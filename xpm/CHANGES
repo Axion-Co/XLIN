@@ -6,7 +6,10 @@ Renames (case-preserving, in file names, file contents, man pages, translations)
   pacman                      -> xpm
   makepkg                     -> xpm-build (xpm_build inside identifiers)
   libmakepkg                  -> libxpmbuild
-  libalpm, alpm_ / ALPM_      -> libxpm, xpm_ / XPM_
+  libalpm, alpm_ / ALPM_      -> libxlinpm, xlinpm_ / XLINPM_ (header xlinpm.h; not libxpm, which is the X11 libXpm)
+  PKGBUILD                    -> XBUILD
+  .PKGINFO, .BUILDINFO, .SRCINFO, .MTREE -> .XPKGINFO, .XBUILDINFO, .XSRCINFO, .XMTREE
+  .pkg.tar.*                  -> .xpkg.tar.* (default package extension .xpkg.tar.gz)
   pacman-key, pacman-conf, pacman-db-upgrade, pacman.conf, makepkg.conf
                               -> xpm-key, xpm-conf, xpm-db-upgrade, xpm.conf, xpm-build.conf
   /etc/pacman.d, /var/lib/pacman, /var/cache/pacman -> /etc/xpm.d, /var/lib/xpm, /var/cache/xpm
@@ -17,5 +20,6 @@ Branding removed: the Pac-Man ASCII art in the version banner, "Arch Linux" and
 Kept unchanged on purpose: COPYING, AUTHORS, TRANSLATORS, .mailmap, NEWS (upstream
   history), test/xpm/ChangeLog, and every line carrying a copyright or licence notice
   or an author's e-mail address.
-Not changed yet (open points, ADR-0001): the package build recipe name PKGBUILD, the
-  .PKGINFO/.BUILDINFO/.MTREE files and the .pkg.tar.* package file names.
+Hand-fixed in rename.py because the rename changes lengths: the temporary file name template
+  length in libxlinpm/dload.c.
+Packages built for Arch Linux or pacman are no longer accepted by xpm (different metadata file names).

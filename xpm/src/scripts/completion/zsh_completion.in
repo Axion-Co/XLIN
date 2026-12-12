@@ -51,7 +51,7 @@ _xpm_opts_pkgfile=(
 	'*--ignore[Ignore a package upgrade]:package: _xpm_completions_all_packages'
 	'*--ignoregroup[Ignore a group upgrade]:package group:_xpm_completions_all_groups'
 	'--print-format[Specify how the targets should be printed]'
-	'*:package file:_files -g "*.pkg.tar*~*.sig(.,@)"'
+	'*:package file:_files -g "*.xpkg.tar*~*.sig(.,@)"'
 )
 
 # options for passing to _arguments: subactions for --query command
@@ -157,7 +157,7 @@ _xpm_action_query() {
 			_arguments -s : \
 				"$_xpm_opts_common[@]" \
 				"$_xpm_opts_query_modifiers[@]" \
-				'*:package file:_files -g "*.pkg.tar*~*.sig(.,@)"'
+				'*:package file:_files -g "*.xpkg.tar*~*.sig(.,@)"'
 			;;
 		query_group)
 			_arguments -s : \
@@ -401,11 +401,11 @@ _xpm_zsh_comp() {
 				"$_xpm_opts_query_modifiers[@]" \
 				'*:package file:_files'
 			;;
-		Q*p*) # file *.pkg.tar*
+		Q*p*) # file *.xpkg.tar*
 			_arguments -s : \
 				"$_xpm_opts_common[@]" \
 				"$_xpm_opts_query_modifiers[@]" \
-				'*:package file:_files -g "*.pkg.tar*~*.sig(.,@)"'
+				'*:package file:_files -g "*.xpkg.tar*~*.sig(.,@)"'
 			;;
 		T*)
 			_xpm_action_deptest
@@ -688,7 +688,7 @@ _xpm_key_list() {
 _xpm_build_shortopts=(
 	'-s[Install missing dependencies with xpm]'
 	'-i[Install package after successful build]'
-	'-A[Ignore incomplete arch field in PKGBUILD]'
+	'-A[Ignore incomplete arch field in XBUILD]'
 	'-c[Clean up work files after build]'
 	'-C[Remove $srcdir/ dir before building the package]'
 	'-d[Skip all dependency checks]'
@@ -699,7 +699,7 @@ _xpm_build_shortopts=(
 	'-L[Log package build process]'
 	'-m[Disable colorized output messages]'
 	'-o[Download and extract files only]'
-	'-p[Use an alternate build script (instead of 'PKGBUILD')]: :_files'
+	'-p[Use an alternate build script (instead of 'XBUILD')]: :_files'
 	'-r[Remove installed dependencies after a successful build]'
 	'-R[Repackage contents of the package without rebuilding]'
 	'-S[Generate a source-only tarball without downloading sources]'
@@ -712,7 +712,7 @@ _xpm_build_action_none(){
 		"$_xpm_build_longopts[@]"
 }
 _xpm_build_longopts=(
-	'--ignorearch[Ignore incomplete arch field in PKGBUILD]'
+	'--ignorearch[Ignore incomplete arch field in XBUILD]'
 	'--clean[Clean up work files after build]'
 	'--cleanbuild[Remove $srcdir/ dir before building the package]'
 	'--nodeps[Skip all dependency checks]'
@@ -730,16 +730,16 @@ _xpm_build_longopts=(
 	'--source[Generate a source-only tarball without downloading sources]'
 	'--version[Show version information and exit]'
 	'--allsource[Generate a source-only tarball including downloaded source]'
-	'--check[Run check() function in the PKGBUILD]'
+	'--check[Run check() function in the XBUILD]'
 	'--config[Use an alternate config file instead of '@sysconfdir@/xpm-build.conf']: :_files'
 	'--holdver[Do not update VCS sources]'
 	'--key[Specify key to use for gpg signing instead of the default]: :_xpm_key_list'
 	'--noarchive[Do not create package archive]'
-	'--nocheck[Do not run the check() function in the PKGBUILD]'
-	'--noprepare[Do not run the prepare() function in the PKGBUILD]'
+	'--nocheck[Do not run the check() function in the XBUILD]'
+	'--noprepare[Do not run the prepare() function in the XBUILD]'
 	'--nosign[Do not create a signature for the package]'
 	'--packagelist[Only list packages that would be produced, without PKGEXT]'
-	'--printsrcinfo[Print the generated SRCINFO and exit]'
+	'--printsrcinfo[Print the generated XSRCINFO and exit]'
 	'--sign[Sign the resulting package with gpg]'
 	'--skipchecksums[Do not verify checksums of the source files]'
 	'--skipinteg[do not perform any verification checks on source files]'

@@ -499,11 +499,11 @@ msgstr ""
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"Xpm-Bibliothek konnte nicht initialisiert werden:\n"
+"Xlinpm-Bibliothek konnte nicht initialisiert werden:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -539,8 +539,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Eintrag %s konnte nicht an Libxpm übergeben werden"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Eintrag %s konnte nicht an Libxlinpm übergeben werden"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2042,8 +2042,8 @@ msgstr "Aufruf: testpkg <Paket Datei>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "Xpm kann nicht initialisiert werden: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "Xlinpm kann nicht initialisiert werden: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2062,8 +2062,8 @@ msgstr "Paket ist ungültig.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "Libxpm-Fehler: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "Libxlinpm-Fehler: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2072,5 +2072,5 @@ msgstr "Paket ist gültig.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "Fehler beim Freigeben von Xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "Fehler beim Freigeben von Xlinpm\n"

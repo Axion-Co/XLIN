@@ -30,7 +30,7 @@ lint_package_functions+=('lint_file_names')
 lint_file_names() {
 	local ret=0 paths
 
-	# xpm's local database format does not support newlines in paths
+	# xlinpm's local database format does not support newlines in paths
 	mapfile -t paths < <(find "$pkgdir" -name \*$'\n'\*)
 	if  (( ${#paths} > 0 )); then
 		error "$(gettext 'Package contains paths with newlines')"

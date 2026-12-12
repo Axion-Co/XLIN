@@ -36,9 +36,9 @@
 #include <locale.h> /* setlocale */
 #include <errno.h>
 
-/* xpm */
-#include <xpm.h>
-#include <xpm_list.h>
+/* xlinpm */
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
@@ -47,7 +47,7 @@
 #include "sighandler.h"
 
 /* list of targets specified on command line */
-static xpm_list_t *pm_targets;
+static xlinpm_list_t *pm_targets;
 
 /* Used to sort the options in --help */
 static int options_cmp(const void *p1, const void *p2)
@@ -93,8 +93,8 @@ static int options_cmp(const void *p1, const void *p2)
  */
 static void usage(int op, const char * const myname)
 {
-#define addlist(s) (list = xpm_list_add(list, s))
-	xpm_list_t *list = NULL, *i;
+#define addlist(s) (list = xlinpm_list_add(list, s))
+	xlinpm_list_t *list = NULL, *i;
 	/* prefetch some strings for usage below, which moves a lot of calls
 	 * out of gettext. */
 	char const *const str_opt  = _("options");
@@ -233,11 +233,11 @@ static void usage(int op, const char * const myname)
 		addlist(_("      --disable-sandbox-syscalls\n"
 		          "                       disables the syscalls part of the downloader process sandbox\n"));
 				}
-	list = xpm_list_msort(list, xpm_list_count(list), options_cmp);
-	for(i = list; i; i = xpm_list_next(i)) {
+	list = xlinpm_list_msort(list, xlinpm_list_count(list), options_cmp);
+	for(i = list; i; i = xlinpm_list_next(i)) {
 		fputs((const char *)i->data, stdout);
 	}
-	xpm_list_free(list);
+	xlinpm_list_free(list);
 #undef addlist
 }
 
@@ -246,7 +246,7 @@ static void usage(int op, const char * const myname)
 static void version(void)
 {
 	printf("\n");
-	printf("                       Xpm v%s - libxpm v%s\n", PACKAGE_VERSION, xpm_version());
+	printf("                       Xpm v%s - libxlinpm v%s\n", PACKAGE_VERSION, xlinpm_version());
 	printf("                       Copyright (C) 2006-2025 Pacman Development Team\n");
 	printf("                       Copyright (C) 2002-2006 Judd Vinet\n");
 	printf(_("                       This program may be freely redistributed under\n"
@@ -279,10 +279,10 @@ static void setuseragent(void)
 	int len;
 
 	uname(&un);
-	len = snprintf(agent, 100, "xpm/%s (%s %s) libxpm/%s",
-			PACKAGE_VERSION, un.sysname, un.machine, xpm_version());
+	len = snprintf(agent, 100, "xpm/%s (%s %s) libxlinpm/%s",
+			PACKAGE_VERSION, un.sysname, un.machine, xlinpm_version());
 	if(len >= 100) {
-		pm_printf(XPM_LOG_WARNING, _("HTTP_USER_AGENT truncated\n"));
+		pm_printf(XLINPM_LOG_WARNING, _("HTTP_USER_AGENT truncated\n"));
 	}
 
 	setenv("HTTP_USER_AGENT", agent, 0);
@@ -297,9 +297,9 @@ static void cleanup(int ret)
 	console_cursor_show();
 	remove_soft_interrupt_handler();
 	if(config) {
-		/* free xpm library resources */
-		if(config->handle && xpm_release(config->handle) == -1) {
-			pm_printf(XPM_LOG_ERROR, "error releasing xpm library\n");
+		/* free xlinpm library resources */
+		if(config->handle && xlinpm_release(config->handle) == -1) {
+			pm_printf(XLINPM_LOG_ERROR, "error releasing xlinpm library\n");
 		}
 
 		config_free(config);
@@ -314,19 +314,19 @@ static void cleanup(int ret)
 static void invalid_opt(int used, const char *opt1, const char *opt2)
 {
 	if(used) {
-		pm_printf(XPM_LOG_ERROR,
+		pm_printf(XLINPM_LOG_ERROR,
 				_("invalid option: '%s' and '%s' may not be used together\n"),
 				opt1, opt2);
 		cleanup(1);
 	}
 }
 
-static int parsearg_util_addlist(xpm_list_t **list)
+static int parsearg_util_addlist(xlinpm_list_t **list)
 {
 	char *i, *save = NULL;
 
 	for(i = strtok_r(optarg, ",", &save); i; i = strtok_r(NULL, ",", &save)) {
-		*list = xpm_list_add(*list, strdup(i));
+		*list = xlinpm_list_add(*list, strdup(i));
 	}
 
 	return 0;
@@ -393,7 +393,7 @@ static int parsearg_global(int opt)
 				ask = strtol(optarg, &endptr, 10);
 
 				if(errno == ERANGE || endptr == optarg || *endptr != '\0' || ask > UINT_MAX) {
-					pm_printf(XPM_LOG_ERROR, "'%s' is not a valid ask level\n",
+					pm_printf(XLINPM_LOG_ERROR, "'%s' is not a valid ask level\n",
 							optarg);
 					return 2;
 				}
@@ -401,7 +401,7 @@ static int parsearg_global(int opt)
 				config->noask = 1;
 				config->ask = (unsigned int)ask;
 			} else {
-				pm_printf(XPM_LOG_ERROR, "no value provided for ask level\n");
+				pm_printf(XLINPM_LOG_ERROR, "no value provided for ask level\n");
 				return 2;
 			}
 			break;
@@ -409,7 +409,7 @@ static int parsearg_global(int opt)
 			{
 				char *path = resolve_path(optarg, "--cachedir");
 				if(path != NULL) {
-					config->cachedirs = xpm_list_add(config->cachedirs, path);
+					config->cachedirs = xlinpm_list_add(config->cachedirs, path);
 				} else {
 					return 2;
 				}
@@ -423,7 +423,7 @@ static int parsearg_global(int opt)
 			} else if(strcmp("always", optarg) == 0) {
 				config->color = PM_COLOR_ON;
 			} else {
-				pm_printf(XPM_LOG_ERROR, _("invalid argument '%s' for %s\n"),
+				pm_printf(XLINPM_LOG_ERROR, _("invalid argument '%s' for %s\n"),
 						optarg, "--color");
 				return 2;
 			}
@@ -445,25 +445,25 @@ static int parsearg_global(int opt)
 				debug = strtol(optarg, &endptr, 10);
 
 				if(errno == ERANGE || endptr == optarg || *endptr != '\0') {
-					pm_printf(XPM_LOG_ERROR, _("'%s' is not a valid debug level\n"),
+					pm_printf(XLINPM_LOG_ERROR, _("'%s' is not a valid debug level\n"),
 							optarg);
 					return 2;
 				}
 
 				switch(debug) {
 					case 2:
-						config->logmask |= XPM_LOG_FUNCTION;
+						config->logmask |= XLINPM_LOG_FUNCTION;
 						__attribute__((fallthrough));
 					case 1:
-						config->logmask |= XPM_LOG_DEBUG;
+						config->logmask |= XLINPM_LOG_DEBUG;
 						break;
 					default:
-						pm_printf(XPM_LOG_ERROR, _("'%s' is not a valid debug level\n"),
+						pm_printf(XLINPM_LOG_ERROR, _("'%s' is not a valid debug level\n"),
 								optarg);
 						return 2;
 				}
 			} else {
-				config->logmask |= XPM_LOG_DEBUG;
+				config->logmask |= XLINPM_LOG_DEBUG;
 			}
 			/* progress bars get wonky with debug on, shut them off */
 			config->noprogressbar = 1;
@@ -483,7 +483,7 @@ static int parsearg_global(int opt)
 			{
 				char *path = resolve_path(optarg, "--hookdir");
 				if(path != NULL) {
-					config->hookdirs = xpm_list_add(config->hookdirs, path);
+					config->hookdirs = xlinpm_list_add(config->hookdirs, path);
 				} else {
 					return 2;
 				}
@@ -561,10 +561,10 @@ static int parsearg_database(int opt)
 {
 	switch(opt) {
 		case OP_ASDEPS:
-			config->flags |= XPM_TRANS_FLAG_ALLDEPS;
+			config->flags |= XLINPM_TRANS_FLAG_ALLDEPS;
 			break;
 		case OP_ASEXPLICIT:
-			config->flags |= XPM_TRANS_FLAG_ALLEXPLICIT;
+			config->flags |= XLINPM_TRANS_FLAG_ALLEXPLICIT;
 			break;
 		case OP_CHECK:
 		case 'k':
@@ -582,14 +582,14 @@ static int parsearg_database(int opt)
 
 static void checkargs_database(void)
 {
-	invalid_opt(config->flags & XPM_TRANS_FLAG_ALLDEPS
-			&& config->flags & XPM_TRANS_FLAG_ALLEXPLICIT,
+	invalid_opt(config->flags & XLINPM_TRANS_FLAG_ALLDEPS
+			&& config->flags & XLINPM_TRANS_FLAG_ALLEXPLICIT,
 			"--asdeps", "--asexplicit");
 
 	if(config->op_q_check) {
-		invalid_opt(config->flags & XPM_TRANS_FLAG_ALLDEPS,
+		invalid_opt(config->flags & XLINPM_TRANS_FLAG_ALLDEPS,
 				"--asdeps", "--check");
-		invalid_opt(config->flags & XPM_TRANS_FLAG_ALLEXPLICIT,
+		invalid_opt(config->flags & XLINPM_TRANS_FLAG_ALLEXPLICIT,
 				"--asexplicit", "--check");
 	}
 }
@@ -710,22 +710,22 @@ static int parsearg_trans(int opt)
 	switch(opt) {
 		case OP_NODEPS:
 		case 'd':
-			if(config->flags & XPM_TRANS_FLAG_NODEPVERSION) {
-				config->flags |= XPM_TRANS_FLAG_NODEPS;
+			if(config->flags & XLINPM_TRANS_FLAG_NODEPVERSION) {
+				config->flags |= XLINPM_TRANS_FLAG_NODEPS;
 			} else {
-				config->flags |= XPM_TRANS_FLAG_NODEPVERSION;
+				config->flags |= XLINPM_TRANS_FLAG_NODEPVERSION;
 			}
 			break;
 		case OP_DBONLY:
-			config->flags |= XPM_TRANS_FLAG_DBONLY;
-			config->flags |= XPM_TRANS_FLAG_NOSCRIPTLET;
-			config->flags |= XPM_TRANS_FLAG_NOHOOKS;
+			config->flags |= XLINPM_TRANS_FLAG_DBONLY;
+			config->flags |= XLINPM_TRANS_FLAG_NOSCRIPTLET;
+			config->flags |= XLINPM_TRANS_FLAG_NOHOOKS;
 			break;
 		case OP_NOPROGRESSBAR:
 			config->noprogressbar = 1;
 			break;
 		case OP_NOSCRIPTLET:
-			config->flags |= XPM_TRANS_FLAG_NOSCRIPTLET;
+			config->flags |= XLINPM_TRANS_FLAG_NOSCRIPTLET;
 			break;
 		case OP_PRINT:
 		case 'p':
@@ -748,9 +748,9 @@ static int parsearg_trans(int opt)
 static void checkargs_trans(void)
 {
 	if(config->print) {
-		invalid_opt(config->flags & XPM_TRANS_FLAG_DBONLY,
+		invalid_opt(config->flags & XLINPM_TRANS_FLAG_DBONLY,
 				"--print", "--dbonly");
-		invalid_opt(config->flags & XPM_TRANS_FLAG_NOSCRIPTLET,
+		invalid_opt(config->flags & XLINPM_TRANS_FLAG_NOSCRIPTLET,
 				"--print", "--noscriptlet");
 	}
 }
@@ -763,23 +763,23 @@ static int parsearg_remove(int opt)
 	switch(opt) {
 		case OP_CASCADE:
 		case 'c':
-			config->flags |= XPM_TRANS_FLAG_CASCADE;
+			config->flags |= XLINPM_TRANS_FLAG_CASCADE;
 			break;
 		case OP_NOSAVE:
 		case 'n':
-			config->flags |= XPM_TRANS_FLAG_NOSAVE;
+			config->flags |= XLINPM_TRANS_FLAG_NOSAVE;
 			break;
 		case OP_RECURSIVE:
 		case 's':
-			if(config->flags & XPM_TRANS_FLAG_RECURSE) {
-				config->flags |= XPM_TRANS_FLAG_RECURSEALL;
+			if(config->flags & XLINPM_TRANS_FLAG_RECURSE) {
+				config->flags |= XLINPM_TRANS_FLAG_RECURSEALL;
 			} else {
-				config->flags |= XPM_TRANS_FLAG_RECURSE;
+				config->flags |= XLINPM_TRANS_FLAG_RECURSE;
 			}
 			break;
 		case OP_UNNEEDED:
 		case 'u':
-			config->flags |= XPM_TRANS_FLAG_UNNEEDED;
+			config->flags |= XLINPM_TRANS_FLAG_UNNEEDED;
 			break;
 		default:
 			return 1;
@@ -790,9 +790,9 @@ static int parsearg_remove(int opt)
 static void checkargs_remove(void)
 {
 	checkargs_trans();
-	if(config->flags & XPM_TRANS_FLAG_NOSAVE) {
+	if(config->flags & XLINPM_TRANS_FLAG_NOSAVE) {
 		invalid_opt(config->print, "--nosave", "--print");
-		invalid_opt(config->flags & XPM_TRANS_FLAG_DBONLY,
+		invalid_opt(config->flags & XLINPM_TRANS_FLAG_DBONLY,
 				"--nosave", "--dbonly");
 	}
 }
@@ -808,13 +808,13 @@ static int parsearg_upgrade(int opt)
 			parsearg_util_addlist(&(config->overwrite_files));
 			break;
 		case OP_ASDEPS:
-			config->flags |= XPM_TRANS_FLAG_ALLDEPS;
+			config->flags |= XLINPM_TRANS_FLAG_ALLDEPS;
 			break;
 		case OP_ASEXPLICIT:
-			config->flags |= XPM_TRANS_FLAG_ALLEXPLICIT;
+			config->flags |= XLINPM_TRANS_FLAG_ALLEXPLICIT;
 			break;
 		case OP_NEEDED:
-			config->flags |= XPM_TRANS_FLAG_NEEDED;
+			config->flags |= XLINPM_TRANS_FLAG_NEEDED;
 			break;
 		case OP_IGNORE:
 			parsearg_util_addlist(&(config->ignorepkg));
@@ -825,8 +825,8 @@ static int parsearg_upgrade(int opt)
 		case OP_DOWNLOADONLY:
 		case 'w':
 			config->op_s_downloadonly = 1;
-			config->flags |= XPM_TRANS_FLAG_DOWNLOADONLY;
-			config->flags |= XPM_TRANS_FLAG_NOCONFLICTS;
+			config->flags |= XLINPM_TRANS_FLAG_DOWNLOADONLY;
+			config->flags |= XLINPM_TRANS_FLAG_NOCONFLICTS;
 			break;
 		default: return 1;
 	}
@@ -836,8 +836,8 @@ static int parsearg_upgrade(int opt)
 static void checkargs_upgrade(void)
 {
 	checkargs_trans();
-	invalid_opt(config->flags & XPM_TRANS_FLAG_ALLDEPS
-			&& config->flags & XPM_TRANS_FLAG_ALLEXPLICIT,
+	invalid_opt(config->flags & XLINPM_TRANS_FLAG_ALLDEPS
+			&& config->flags & XLINPM_TRANS_FLAG_ALLEXPLICIT,
 			"--asdeps", "--asexplicit");
 }
 
@@ -1049,7 +1049,7 @@ static int parseargs(int argc, char *argv[])
 	}
 
 	if(config->op == 0) {
-		pm_printf(XPM_LOG_ERROR, _("only one operation may be used at a time\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("only one operation may be used at a time\n"));
 		return 1;
 	}
 	if(config->help) {
@@ -1108,9 +1108,9 @@ static int parseargs(int argc, char *argv[])
 			if(result == 1) {
 			/* global option parsing failed, abort */
 				if(opt < OP_LONG_FLAG_MIN) {
-					pm_printf(XPM_LOG_ERROR, _("invalid option '-%c'\n"), opt);
+					pm_printf(XLINPM_LOG_ERROR, _("invalid option '-%c'\n"), opt);
 				} else {
-					pm_printf(XPM_LOG_ERROR, _("invalid option '--%s'\n"),
+					pm_printf(XLINPM_LOG_ERROR, _("invalid option '--%s'\n"),
 							opts[option_index].name);
 				}
 			}
@@ -1120,7 +1120,7 @@ static int parseargs(int argc, char *argv[])
 
 	while(optind < argc) {
 		/* add the target to our target array */
-		pm_targets = xpm_list_add(pm_targets, strdup(argv[optind]));
+		pm_targets = xlinpm_list_add(pm_targets, strdup(argv[optind]));
 		optind++;
 	}
 
@@ -1161,7 +1161,7 @@ static void cl_to_log(int argc, char *argv[])
 {
 	char *cl_text = arg_to_string(argc, argv);
 	if(cl_text) {
-		xpm_logaction(config->handle, XPM_CALLER_PREFIX,
+		xlinpm_logaction(config->handle, XPM_CALLER_PREFIX,
 				"Running '%s'\n", cl_text);
 		free(cl_text);
 	}
@@ -1221,12 +1221,12 @@ int main(int argc, char *argv[])
 
 	/* check if we have sufficient permission for the requested operation */
 	if(myuid > 0 && needs_root()) {
-		pm_printf(XPM_LOG_ERROR, _("you cannot perform this operation unless you are root.\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("you cannot perform this operation unless you are root.\n"));
 		cleanup(EXIT_FAILURE);
 	}
 
 	/* we support reading targets from stdin if a cmdline parameter is '-' */
-	if(xpm_list_find_str(pm_targets, "-")) {
+	if(xlinpm_list_find_str(pm_targets, "-")) {
 		if(!isatty(fileno(stdin))) {
 			int target_found = 0;
 			char *vdata, *line = NULL;
@@ -1234,7 +1234,7 @@ int main(int argc, char *argv[])
 			ssize_t nread;
 
 			/* remove the '-' from the list */
-			pm_targets = xpm_list_remove_str(pm_targets, "-", &vdata);
+			pm_targets = xlinpm_list_remove_str(pm_targets, "-", &vdata);
 			free(vdata);
 
 			while((nread = getline(&line, &line_size, stdin)) != -1) {
@@ -1246,7 +1246,7 @@ int main(int argc, char *argv[])
 					/* skip empty lines */
 					continue;
 				}
-				if(!xpm_list_append_strdup(&pm_targets, line)) {
+				if(!xlinpm_list_append_strdup(&pm_targets, line)) {
 					break;
 				}
 				target_found = 1;
@@ -1254,28 +1254,28 @@ int main(int argc, char *argv[])
 			free(line);
 
 			if(ferror(stdin)) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("failed to read arguments from stdin: (%s)\n"), strerror(errno));
 				cleanup(EXIT_FAILURE);
 			}
 
 			if(!freopen(ctermid(NULL), "r", stdin)) {
-				pm_printf(XPM_LOG_ERROR, _("failed to reopen stdin for reading: (%s)\n"),
+				pm_printf(XLINPM_LOG_ERROR, _("failed to reopen stdin for reading: (%s)\n"),
 						strerror(errno));
 			}
 
 			if(!target_found) {
-				pm_printf(XPM_LOG_ERROR, _("argument '-' specified with empty stdin\n"));
+				pm_printf(XLINPM_LOG_ERROR, _("argument '-' specified with empty stdin\n"));
 				cleanup(1);
 			}
 		} else {
 			/* do not read stdin from terminal */
-			pm_printf(XPM_LOG_ERROR, _("argument '-' specified without input on stdin\n"));
+			pm_printf(XLINPM_LOG_ERROR, _("argument '-' specified without input on stdin\n"));
 			cleanup(1);
 		}
 	}
 
-	pm_printf(XPM_LOG_DEBUG, "xpm v%s - libxpm v%s\n", PACKAGE_VERSION, xpm_version());
+	pm_printf(XLINPM_LOG_DEBUG, "xpm v%s - libxlinpm v%s\n", PACKAGE_VERSION, xlinpm_version());
 
 	/* parse the config file */
 	ret = parseconfig(config->configfile);
@@ -1291,30 +1291,30 @@ int main(int argc, char *argv[])
 	/* set up the print operations */
 	if(config->print && !config->op_s_clean) {
 		config->noconfirm = 1;
-		config->flags |= XPM_TRANS_FLAG_NOCONFLICTS;
-		config->flags |= XPM_TRANS_FLAG_NOLOCK;
+		config->flags |= XLINPM_TRANS_FLAG_NOCONFLICTS;
+		config->flags |= XLINPM_TRANS_FLAG_NOLOCK;
 		/* Display only errors */
-		config->logmask &= ~XPM_LOG_WARNING;
+		config->logmask &= ~XLINPM_LOG_WARNING;
 	}
 
 	if(config->verbose > 0) {
-		xpm_list_t *j;
-		printf("Root      : %s\n", xpm_option_get_root(config->handle));
+		xlinpm_list_t *j;
+		printf("Root      : %s\n", xlinpm_option_get_root(config->handle));
 		printf("Conf File : %s\n", config->configfile);
-		printf("DB Path   : %s\n", xpm_option_get_dbpath(config->handle));
+		printf("DB Path   : %s\n", xlinpm_option_get_dbpath(config->handle));
 		printf("Cache Dirs: ");
-		for(j = xpm_option_get_cachedirs(config->handle); j; j = xpm_list_next(j)) {
+		for(j = xlinpm_option_get_cachedirs(config->handle); j; j = xlinpm_list_next(j)) {
 			printf("%s  ", (const char *)j->data);
 		}
 		printf("\n");
 		printf("Hook Dirs : ");
-		for(j = xpm_option_get_hookdirs(config->handle); j; j = xpm_list_next(j)) {
+		for(j = xlinpm_option_get_hookdirs(config->handle); j; j = xlinpm_list_next(j)) {
 			printf("%s  ", (const char *)j->data);
 		}
 		printf("\n");
-		printf("Lock File : %s\n", xpm_option_get_lockfile(config->handle));
-		printf("Log File  : %s\n", xpm_option_get_logfile(config->handle));
-		printf("GPG Dir   : %s\n", xpm_option_get_gpgdir(config->handle));
+		printf("Lock File : %s\n", xlinpm_option_get_lockfile(config->handle));
+		printf("Log File  : %s\n", xlinpm_option_get_logfile(config->handle));
+		printf("GPG Dir   : %s\n", xlinpm_option_get_gpgdir(config->handle));
 		list_display("Targets   :", pm_targets, 0);
 	}
 
@@ -1347,7 +1347,7 @@ int main(int argc, char *argv[])
 			ret = xpm_files(pm_targets);
 			break;
 		default:
-			pm_printf(XPM_LOG_ERROR, _("no operation specified (use -h for help)\n"));
+			pm_printf(XLINPM_LOG_ERROR, _("no operation specified (use -h for help)\n"));
 			ret = EXIT_FAILURE;
 	}
 

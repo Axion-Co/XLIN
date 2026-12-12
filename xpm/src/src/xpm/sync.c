@@ -28,8 +28,8 @@
 #include <sys/stat.h>
 #include <fnmatch.h>
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
@@ -45,7 +45,7 @@ static int unlink_verbose(const char *pathname, int ignore_missing)
 		if(ignore_missing && errno == ENOENT) {
 			ret = 0;
 		} else {
-			pm_printf(XPM_LOG_ERROR, _("could not remove %s: %s\n"),
+			pm_printf(XLINPM_LOG_ERROR, _("could not remove %s: %s\n"),
 					pathname, strerror(errno));
 		}
 	}
@@ -56,16 +56,16 @@ static int sync_cleandb(const char *dbpath)
 {
 	DIR *dir;
 	struct dirent *ent;
-	xpm_list_t *syncdbs;
+	xlinpm_list_t *syncdbs;
 	int ret = 0;
 
 	dir = opendir(dbpath);
 	if(dir == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("could not access database directory\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("could not access database directory\n"));
 		return 1;
 	}
 
-	syncdbs = xpm_get_syncdbs(config->handle);
+	syncdbs = xlinpm_get_syncdbs(config->handle);
 
 	rewinddir(dir);
 	/* step through the directory one file at a time */
@@ -76,7 +76,7 @@ static int sync_cleandb(const char *dbpath)
 		const char *dname = ent->d_name;
 		char *dbname;
 		size_t len;
-		xpm_list_t *i;
+		xlinpm_list_t *i;
 
 		if(strcmp(dname, ".") == 0 || strcmp(dname, "..") == 0) {
 			continue;
@@ -85,18 +85,18 @@ static int sync_cleandb(const char *dbpath)
 		/* build the full path */
 		len = snprintf(path, PATH_MAX, "%s%s", dbpath, dname);
 		if(len >= PATH_MAX) {
-			pm_printf(XPM_LOG_ERROR, _("could not remove %s%s: path exceeds PATH_MAX\n"),
+			pm_printf(XLINPM_LOG_ERROR, _("could not remove %s%s: path exceeds PATH_MAX\n"),
 					dbpath, dname);
 		}
 
 		/* remove all non-skipped directories and non-database files */
 		if(stat(path, &buf) == -1) {
-			pm_printf(XPM_LOG_ERROR, _("could not remove %s: %s\n"),
+			pm_printf(XLINPM_LOG_ERROR, _("could not remove %s: %s\n"),
 					path, strerror(errno));
 		}
 		if(S_ISDIR(buf.st_mode)) {
 			if(rmrf(path)) {
-				pm_printf(XPM_LOG_ERROR, _("could not remove %s: %s\n"),
+				pm_printf(XLINPM_LOG_ERROR, _("could not remove %s: %s\n"),
 						path, strerror(errno));
 			}
 			continue;
@@ -116,9 +116,9 @@ static int sync_cleandb(const char *dbpath)
 			continue;
 		}
 
-		for(i = syncdbs; i && !found; i = xpm_list_next(i)) {
-			xpm_db_t *db = i->data;
-			found = !strcmp(dbname, xpm_db_get_name(db));
+		for(i = syncdbs; i && !found; i = xlinpm_list_next(i)) {
+			xlinpm_db_t *db = i->data;
+			found = !strcmp(dbname, xlinpm_db_get_name(db));
 		}
 
 		/* We have a file that doesn't match any syncdb. */
@@ -138,7 +138,7 @@ static int sync_cleandb_all(void)
 	char *syncdbpath;
 	int ret = 0;
 
-	dbpath = xpm_option_get_dbpath(config->handle);
+	dbpath = xlinpm_option_get_dbpath(config->handle);
 	printf(_("Database directory: %s\n"), dbpath);
 	if(!yesno(_("Do you want to remove unused repositories?"))) {
 		return 0;
@@ -157,10 +157,10 @@ static int sync_cleandb_all(void)
 
 static int sync_cleancache(int level)
 {
-	xpm_list_t *i;
-	xpm_list_t *sync_dbs = xpm_get_syncdbs(config->handle);
-	xpm_db_t *db_local = xpm_get_localdb(config->handle);
-	xpm_list_t *cachedirs = xpm_option_get_cachedirs(config->handle);
+	xlinpm_list_t *i;
+	xlinpm_list_t *sync_dbs = xlinpm_get_syncdbs(config->handle);
+	xlinpm_db_t *db_local = xlinpm_get_localdb(config->handle);
+	xlinpm_list_t *cachedirs = xlinpm_option_get_cachedirs(config->handle);
 	int ret = 0;
 
 	if(!config->cleanmethod) {
@@ -179,7 +179,7 @@ static int sync_cleancache(int level)
 	}
 	printf("\n");
 
-	for(i = cachedirs; i; i = xpm_list_next(i)) {
+	for(i = cachedirs; i; i = xlinpm_list_next(i)) {
 		const char *cachedir = i->data;
 		DIR *dir;
 		struct dirent *ent;
@@ -202,7 +202,7 @@ static int sync_cleancache(int level)
 
 		dir = opendir(cachedir);
 		if(dir == NULL) {
-			pm_printf(XPM_LOG_ERROR,
+			pm_printf(XLINPM_LOG_ERROR,
 					_("could not access cache directory %s\n"), cachedir);
 			ret++;
 			continue;
@@ -213,7 +213,7 @@ static int sync_cleancache(int level)
 		while((ent = readdir(dir)) != NULL) {
 			char path[PATH_MAX];
 			int delete = 1;
-			xpm_pkg_t *localpkg = NULL, *pkg = NULL;
+			xlinpm_pkg_t *localpkg = NULL, *pkg = NULL;
 			const char *local_name, *local_version;
 			size_t len;
 
@@ -246,7 +246,7 @@ static int sync_cleancache(int level)
 			/* build the full filepath */
 			len=snprintf(path, PATH_MAX, "%s%s", cachedir, ent->d_name);
 			if(len >= PATH_MAX) {
-				pm_printf(XPM_LOG_ERROR, _("skipping %s%s: path exceeds PATH_MAX\n"),
+				pm_printf(XLINPM_LOG_ERROR, _("skipping %s%s: path exceeds PATH_MAX\n"),
 						cachedir, ent->d_name);
 				continue;
 			}
@@ -260,42 +260,42 @@ static int sync_cleancache(int level)
 			/* attempt to load the file as a package. if we cannot load the file,
 			 * simply skip it and move on. we don't need a full load of the package,
 			 * just the metadata. */
-			if(xpm_pkg_load(config->handle, path, 0, 0, &localpkg) != 0) {
-				pm_printf(XPM_LOG_DEBUG, "skipping %s, could not load as package\n",
+			if(xlinpm_pkg_load(config->handle, path, 0, 0, &localpkg) != 0) {
+				pm_printf(XLINPM_LOG_DEBUG, "skipping %s, could not load as package\n",
 						path);
 				continue;
 			}
-			local_name = xpm_pkg_get_name(localpkg);
-			local_version = xpm_pkg_get_version(localpkg);
+			local_name = xlinpm_pkg_get_name(localpkg);
+			local_version = xlinpm_pkg_get_version(localpkg);
 
 			if(config->cleanmethod & PM_CLEAN_KEEPINST) {
 				/* check if this package is in the local DB */
-				pkg = xpm_db_get_pkg(db_local, local_name);
-				if(pkg != NULL && xpm_pkg_vercmp(local_version,
-							xpm_pkg_get_version(pkg)) == 0) {
+				pkg = xlinpm_db_get_pkg(db_local, local_name);
+				if(pkg != NULL && xlinpm_pkg_vercmp(local_version,
+							xlinpm_pkg_get_version(pkg)) == 0) {
 					/* package was found in local DB and version matches, keep it */
-					pm_printf(XPM_LOG_DEBUG, "package %s-%s found in local db\n",
+					pm_printf(XLINPM_LOG_DEBUG, "package %s-%s found in local db\n",
 							local_name, local_version);
 					delete = 0;
 				}
 			}
 			if(config->cleanmethod & PM_CLEAN_KEEPCUR) {
-				xpm_list_t *j;
+				xlinpm_list_t *j;
 				/* check if this package is in a sync DB */
-				for(j = sync_dbs; j && delete; j = xpm_list_next(j)) {
-					xpm_db_t *db = j->data;
-					pkg = xpm_db_get_pkg(db, local_name);
-					if(pkg != NULL && xpm_pkg_vercmp(local_version,
-								xpm_pkg_get_version(pkg)) == 0) {
+				for(j = sync_dbs; j && delete; j = xlinpm_list_next(j)) {
+					xlinpm_db_t *db = j->data;
+					pkg = xlinpm_db_get_pkg(db, local_name);
+					if(pkg != NULL && xlinpm_pkg_vercmp(local_version,
+								xlinpm_pkg_get_version(pkg)) == 0) {
 						/* package was found in a sync DB and version matches, keep it */
-						pm_printf(XPM_LOG_DEBUG, "package %s-%s found in sync db\n",
+						pm_printf(XLINPM_LOG_DEBUG, "package %s-%s found in sync db\n",
 								local_name, local_version);
 						delete = 0;
 					}
 				}
 			}
 			/* free the local file package */
-			xpm_pkg_free(localpkg);
+			xlinpm_pkg_free(localpkg);
 
 			if(delete) {
 				size_t pathlen = strlen(path);
@@ -315,18 +315,18 @@ static int sync_cleancache(int level)
 }
 
 /* search the sync dbs for a matching package */
-static int sync_search(xpm_list_t *syncs, xpm_list_t *targets)
+static int sync_search(xlinpm_list_t *syncs, xlinpm_list_t *targets)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	int found = 0;
 
-	for(i = syncs; i; i = xpm_list_next(i)) {
-		xpm_db_t *db = i->data;
+	for(i = syncs; i; i = xlinpm_list_next(i)) {
+		xlinpm_db_t *db = i->data;
 		int ret = dump_pkg_search(db, targets, 1);
 
 		if(ret == -1) {
-			xpm_errno_t err = xpm_errno(config->handle);
-			pm_printf(XPM_LOG_ERROR, "search failed: %s\n", xpm_strerror(err));
+			xlinpm_errno_t err = xlinpm_errno(config->handle);
+			pm_printf(XLINPM_LOG_ERROR, "search failed: %s\n", xlinpm_strerror(err));
 			return 1;
 		}
 
@@ -336,75 +336,75 @@ static int sync_search(xpm_list_t *syncs, xpm_list_t *targets)
 	return (found == 0);
 }
 
-static int sync_group(int level, xpm_list_t *syncs, xpm_list_t *targets)
+static int sync_group(int level, xlinpm_list_t *syncs, xlinpm_list_t *targets)
 {
-	xpm_list_t *i, *j, *k, *s = NULL;
+	xlinpm_list_t *i, *j, *k, *s = NULL;
 	int ret = 0;
 
 	if(targets) {
 		size_t found;
-		for(i = targets; i; i = xpm_list_next(i)) {
+		for(i = targets; i; i = xlinpm_list_next(i)) {
 			found = 0;
 			const char *grpname = i->data;
-			for(j = syncs; j; j = xpm_list_next(j)) {
-				xpm_db_t *db = j->data;
-				xpm_group_t *grp = xpm_db_get_group(db, grpname);
+			for(j = syncs; j; j = xlinpm_list_next(j)) {
+				xlinpm_db_t *db = j->data;
+				xlinpm_group_t *grp = xlinpm_db_get_group(db, grpname);
 
 				if(grp) {
 					found++;
 					/* get names of packages in group */
-					for(k = grp->packages; k; k = xpm_list_next(k)) {
+					for(k = grp->packages; k; k = xlinpm_list_next(k)) {
 						if(!config->quiet) {
 							printf("%s %s\n", grpname,
-									xpm_pkg_get_name(k->data));
+									xlinpm_pkg_get_name(k->data));
 						} else {
-							printf("%s\n", xpm_pkg_get_name(k->data));
+							printf("%s\n", xlinpm_pkg_get_name(k->data));
 						}
 					}
 				}
 			}
 			if(!found) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 					_("package group '%s' was not found\n"), grpname);
 				ret = 1;
 			}
 		}
 	} else {
 		ret = 1;
-		for(i = syncs; i; i = xpm_list_next(i)) {
-			xpm_db_t *db = i->data;
+		for(i = syncs; i; i = xlinpm_list_next(i)) {
+			xlinpm_db_t *db = i->data;
 
-			for(j = xpm_db_get_groupcache(db); j; j = xpm_list_next(j)) {
-				xpm_group_t *grp = j->data;
+			for(j = xlinpm_db_get_groupcache(db); j; j = xlinpm_list_next(j)) {
+				xlinpm_group_t *grp = j->data;
 				ret = 0;
 
 				if(level > 1) {
-					for(k = grp->packages; k; k = xpm_list_next(k)) {
+					for(k = grp->packages; k; k = xlinpm_list_next(k)) {
 						printf("%s %s\n", grp->name,
-								xpm_pkg_get_name(k->data));
+								xlinpm_pkg_get_name(k->data));
 					}
 				} else {
 					/* print grp names only, no package names */
-					if(!xpm_list_find_str (s, grp->name)) {
-						s = xpm_list_add (s, grp->name);
+					if(!xlinpm_list_find_str (s, grp->name)) {
+						s = xlinpm_list_add (s, grp->name);
 						printf("%s\n", grp->name);
 					}
 				}
 			}
 		}
-		xpm_list_free(s);
+		xlinpm_list_free(s);
 	}
 
 	return ret;
 }
 
-static int sync_info(xpm_list_t *syncs, xpm_list_t *targets)
+static int sync_info(xlinpm_list_t *syncs, xlinpm_list_t *targets)
 {
-	xpm_list_t *i, *j, *k;
+	xlinpm_list_t *i, *j, *k;
 	int ret = 0;
 
 	if(targets) {
-		for(i = targets; i; i = xpm_list_next(i)) {
+		for(i = targets; i; i = xlinpm_list_next(i)) {
 			const char *target = i->data;
 			char *name = strdup(target);
 			char *repo, *pkgstr;
@@ -420,17 +420,17 @@ static int sync_info(xpm_list_t *syncs, xpm_list_t *targets)
 				pkgstr = name;
 			}
 
-			for(j = syncs; j; j = xpm_list_next(j)) {
-				xpm_db_t *db = j->data;
-				if(repo && strcmp(repo, xpm_db_get_name(db)) != 0) {
+			for(j = syncs; j; j = xlinpm_list_next(j)) {
+				xlinpm_db_t *db = j->data;
+				if(repo && strcmp(repo, xlinpm_db_get_name(db)) != 0) {
 					continue;
 				}
 				founddb = 1;
 
-				for(k = xpm_db_get_pkgcache(db); k; k = xpm_list_next(k)) {
-					xpm_pkg_t *pkg = k->data;
+				for(k = xlinpm_db_get_pkgcache(db); k; k = xlinpm_list_next(k)) {
+					xlinpm_pkg_t *pkg = k->data;
 
-					if(strcmp(xpm_pkg_get_name(pkg), pkgstr) == 0) {
+					if(strcmp(xlinpm_pkg_get_name(pkg), pkgstr) == 0) {
 						dump_pkg_full(pkg, config->op_s_info > 1);
 						foundpkg = 1;
 						break;
@@ -439,23 +439,23 @@ static int sync_info(xpm_list_t *syncs, xpm_list_t *targets)
 			}
 
 			if(!founddb) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("repository '%s' does not exist\n"), repo);
 				ret++;
 			}
 			if(!foundpkg) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("package '%s' was not found\n"), target);
 				ret++;
 			}
 			free(name);
 		}
 	} else {
-		for(i = syncs; i; i = xpm_list_next(i)) {
-			xpm_db_t *db = i->data;
+		for(i = syncs; i; i = xlinpm_list_next(i)) {
+			xlinpm_db_t *db = i->data;
 
-			for(j = xpm_db_get_pkgcache(db); j; j = xpm_list_next(j)) {
-				xpm_pkg_t *pkg = j->data;
+			for(j = xlinpm_db_get_pkgcache(db); j; j = xlinpm_list_next(j)) {
+				xlinpm_pkg_t *pkg = j->data;
 				dump_pkg_full(pkg, config->op_s_info > 1);
 			}
 		}
@@ -464,96 +464,96 @@ static int sync_info(xpm_list_t *syncs, xpm_list_t *targets)
 	return ret;
 }
 
-static int sync_list(xpm_list_t *syncs, xpm_list_t *targets)
+static int sync_list(xlinpm_list_t *syncs, xlinpm_list_t *targets)
 {
-	xpm_list_t *i, *j, *ls = NULL;
-	xpm_db_t *db_local = xpm_get_localdb(config->handle);
+	xlinpm_list_t *i, *j, *ls = NULL;
+	xlinpm_db_t *db_local = xlinpm_get_localdb(config->handle);
 	int ret = 0;
 
 	if(targets) {
-		for(i = targets; i; i = xpm_list_next(i)) {
+		for(i = targets; i; i = xlinpm_list_next(i)) {
 			const char *repo = i->data;
-			xpm_db_t *db = NULL;
+			xlinpm_db_t *db = NULL;
 
-			for(j = syncs; j; j = xpm_list_next(j)) {
-				xpm_db_t *d = j->data;
+			for(j = syncs; j; j = xlinpm_list_next(j)) {
+				xlinpm_db_t *d = j->data;
 
-				if(strcmp(repo, xpm_db_get_name(d)) == 0) {
+				if(strcmp(repo, xlinpm_db_get_name(d)) == 0) {
 					db = d;
 					break;
 				}
 			}
 
 			if(db == NULL) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 					_("repository \"%s\" was not found.\n"), repo);
 				ret = 1;
 			}
 
-			ls = xpm_list_add(ls, db);
+			ls = xlinpm_list_add(ls, db);
 		}
 	} else {
 		ls = syncs;
 	}
 
-	for(i = ls; i; i = xpm_list_next(i)) {
-		xpm_db_t *db = i->data;
+	for(i = ls; i; i = xlinpm_list_next(i)) {
+		xlinpm_db_t *db = i->data;
 
-		for(j = xpm_db_get_pkgcache(db); j; j = xpm_list_next(j)) {
-			xpm_pkg_t *pkg = j->data;
+		for(j = xlinpm_db_get_pkgcache(db); j; j = xlinpm_list_next(j)) {
+			xlinpm_pkg_t *pkg = j->data;
 
 			if(!config->quiet) {
 				const colstr_t *colstr = &config->colstr;
-				printf("%s%s %s%s %s%s%s", colstr->repo, xpm_db_get_name(db),
-						colstr->title, xpm_pkg_get_name(pkg),
-						colstr->version, xpm_pkg_get_version(pkg), colstr->nocolor);
+				printf("%s%s %s%s %s%s%s", colstr->repo, xlinpm_db_get_name(db),
+						colstr->title, xlinpm_pkg_get_name(pkg),
+						colstr->version, xlinpm_pkg_get_version(pkg), colstr->nocolor);
 				print_installed(db_local, pkg);
 				printf("\n");
 			} else {
-				printf("%s\n", xpm_pkg_get_name(pkg));
+				printf("%s\n", xlinpm_pkg_get_name(pkg));
 			}
 		}
 	}
 
 	if(targets) {
-		xpm_list_free(ls);
+		xlinpm_list_free(ls);
 	}
 
 	return ret;
 }
 
-static xpm_db_t *get_db(const char *dbname)
+static xlinpm_db_t *get_db(const char *dbname)
 {
-	xpm_list_t *i;
-	for(i = xpm_get_syncdbs(config->handle); i; i = i->next) {
-		xpm_db_t *db = i->data;
-		if(strcmp(xpm_db_get_name(db), dbname) == 0) {
+	xlinpm_list_t *i;
+	for(i = xlinpm_get_syncdbs(config->handle); i; i = i->next) {
+		xlinpm_db_t *db = i->data;
+		if(strcmp(xlinpm_db_get_name(db), dbname) == 0) {
 			return db;
 		}
 	}
 	return NULL;
 }
 
-static int process_pkg(xpm_pkg_t *pkg)
+static int process_pkg(xlinpm_pkg_t *pkg)
 {
-	int ret = xpm_add_pkg(config->handle, pkg);
+	int ret = xlinpm_add_pkg(config->handle, pkg);
 
 	if(ret == -1) {
-		xpm_errno_t err = xpm_errno(config->handle);
-		pm_printf(XPM_LOG_ERROR, "'%s': %s\n", xpm_pkg_get_name(pkg), xpm_strerror(err));
+		xlinpm_errno_t err = xlinpm_errno(config->handle);
+		pm_printf(XLINPM_LOG_ERROR, "'%s': %s\n", xlinpm_pkg_get_name(pkg), xlinpm_strerror(err));
 		return 1;
 	}
-	config->explicit_adds = xpm_list_add(config->explicit_adds, pkg);
+	config->explicit_adds = xlinpm_list_add(config->explicit_adds, pkg);
 	return 0;
 }
 
-static int group_exists(xpm_list_t *dbs, const char *name)
+static int group_exists(xlinpm_list_t *dbs, const char *name)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	for(i = dbs; i; i = i->next) {
-		xpm_db_t *db = i->data;
+		xlinpm_db_t *db = i->data;
 
-		if(xpm_db_get_group(db, name)) {
+		if(xlinpm_db_get_group(db, name)) {
 			return 1;
 		}
 	}
@@ -561,19 +561,19 @@ static int group_exists(xpm_list_t *dbs, const char *name)
 	return 0;
 }
 
-static int process_group(xpm_list_t *dbs, const char *group, int error)
+static int process_group(xlinpm_list_t *dbs, const char *group, int error)
 {
 	int ret = 0;
-	xpm_list_t *i;
-	xpm_list_t *pkgs = xpm_find_group_pkgs(dbs, group);
-	int count = xpm_list_count(pkgs);
+	xlinpm_list_t *i;
+	xlinpm_list_t *pkgs = xlinpm_find_group_pkgs(dbs, group);
+	int count = xlinpm_list_count(pkgs);
 
 	if(!count) {
 		if(group_exists(dbs, group)) {
 			return 0;
 		}
 
-		pm_printf(XPM_LOG_ERROR, _("target not found: %s\n"), group);
+		pm_printf(XLINPM_LOG_ERROR, _("target not found: %s\n"), group);
 		return 1;
 	}
 
@@ -601,8 +601,8 @@ static int process_group(xpm_list_t *dbs, const char *group, int error)
 			free(array);
 			goto cleanup;
 		}
-		for(i = pkgs, n = 0; i; i = xpm_list_next(i)) {
-			xpm_pkg_t *pkg = i->data;
+		for(i = pkgs, n = 0; i; i = xlinpm_list_next(i)) {
+			xlinpm_pkg_t *pkg = i->data;
 
 			if(array[n++] == 0) {
 				continue;
@@ -616,8 +616,8 @@ static int process_group(xpm_list_t *dbs, const char *group, int error)
 		}
 		free(array);
 	} else {
-		for(i = pkgs; i; i = xpm_list_next(i)) {
-			xpm_pkg_t *pkg = i->data;
+		for(i = pkgs; i; i = xlinpm_list_next(i)) {
+			xlinpm_pkg_t *pkg = i->data;
 
 			if(process_pkg(pkg) == 1) {
 				ret = 1;
@@ -627,18 +627,18 @@ static int process_group(xpm_list_t *dbs, const char *group, int error)
 	}
 
 cleanup:
-	xpm_list_free(pkgs);
+	xlinpm_list_free(pkgs);
 	return ret;
 }
 
-static int process_targname(xpm_list_t *dblist, const char *targname,
+static int process_targname(xlinpm_list_t *dblist, const char *targname,
 		int error)
 {
-	xpm_pkg_t *pkg = xpm_find_dbs_satisfier(config->handle, dblist, targname);
+	xlinpm_pkg_t *pkg = xlinpm_find_dbs_satisfier(config->handle, dblist, targname);
 
 	/* skip ignored packages when user says no */
-	if(xpm_errno(config->handle) == XPM_ERR_PKG_IGNORED) {
-			pm_printf(XPM_LOG_WARNING, _("skipping target: %s\n"), targname);
+	if(xlinpm_errno(config->handle) == XLINPM_ERR_PKG_IGNORED) {
+			pm_printf(XLINPM_LOG_WARNING, _("skipping target: %s\n"), targname);
 			return 0;
 	}
 
@@ -655,10 +655,10 @@ static int process_target(const char *target, int error)
 	char *targstring = strdup(target);
 	char *targname = strchr(targstring, '/');
 	int ret = 0;
-	xpm_list_t *dblist;
+	xlinpm_list_t *dblist;
 
 	if(targname && targname != targstring) {
-		xpm_db_t *db;
+		xlinpm_db_t *db;
 		const char *dbname;
 		int usage;
 
@@ -667,7 +667,7 @@ static int process_target(const char *target, int error)
 		dbname = targstring;
 		db = get_db(dbname);
 		if(!db) {
-			pm_printf(XPM_LOG_ERROR, _("database not found: %s\n"),
+			pm_printf(XLINPM_LOG_ERROR, _("database not found: %s\n"),
 					dbname);
 			ret = 1;
 			goto cleanup;
@@ -675,36 +675,36 @@ static int process_target(const char *target, int error)
 
 		/* explicitly mark this repo as valid for installs since
 		 * a repo name was given with the target */
-		xpm_db_get_usage(db, &usage);
-		xpm_db_set_usage(db, usage|XPM_DB_USAGE_INSTALL);
+		xlinpm_db_get_usage(db, &usage);
+		xlinpm_db_set_usage(db, usage|XLINPM_DB_USAGE_INSTALL);
 
-		dblist = xpm_list_add(NULL, db);
+		dblist = xlinpm_list_add(NULL, db);
 		ret = process_targname(dblist, targname, error);
-		xpm_list_free(dblist);
+		xlinpm_list_free(dblist);
 
 		/* restore old usage so we don't possibly disturb later
 		 * targets */
-		xpm_db_set_usage(db, usage);
+		xlinpm_db_set_usage(db, usage);
 	} else {
 		targname = targstring;
-		dblist = xpm_get_syncdbs(config->handle);
+		dblist = xlinpm_get_syncdbs(config->handle);
 		ret = process_targname(dblist, targname, error);
 	}
 
 cleanup:
 	free(targstring);
 	if(ret && access(target, R_OK) == 0) {
-		pm_printf(XPM_LOG_WARNING,
+		pm_printf(XLINPM_LOG_WARNING,
 				_("'%s' is a file, did you mean %s instead of %s?\n"),
 				target, "-U/--upgrade", "-S/--sync");
 	}
 	return ret;
 }
 
-static int sync_trans(xpm_list_t *targets)
+static int sync_trans(xlinpm_list_t *targets)
 {
 	int retval = 0;
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 
 	/* Step 1: create a new transaction... */
 	if(trans_init(config->flags, 1) == -1) {
@@ -712,7 +712,7 @@ static int sync_trans(xpm_list_t *targets)
 	}
 
 	/* process targets */
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		const char *targ = i->data;
 		if(process_target(targ, retval) == 1) {
 			retval = 1;
@@ -727,11 +727,11 @@ static int sync_trans(xpm_list_t *targets)
 	if(config->op_s_upgrade) {
 		if(!config->print) {
 			colon_printf(_("Starting full system upgrade...\n"));
-			xpm_logaction(config->handle, XPM_CALLER_PREFIX,
+			xlinpm_logaction(config->handle, XPM_CALLER_PREFIX,
 					"starting full system upgrade\n");
 		}
-		if(xpm_sync_sysupgrade(config->handle, config->op_s_upgrade >= 2) == -1) {
-			pm_printf(XPM_LOG_ERROR, "%s\n", xpm_strerror(xpm_errno(config->handle)));
+		if(xlinpm_sync_sysupgrade(config->handle, config->op_s_upgrade >= 2) == -1) {
+			pm_printf(XLINPM_LOG_ERROR, "%s\n", xlinpm_strerror(xlinpm_errno(config->handle)));
 			trans_release();
 			return 1;
 		}
@@ -740,19 +740,19 @@ static int sync_trans(xpm_list_t *targets)
 	return sync_prepare_execute();
 }
 
-static void print_broken_dep(xpm_depmissing_t *miss)
+static void print_broken_dep(xlinpm_depmissing_t *miss)
 {
-	char *depstring = xpm_dep_compute_string(miss->depend);
-	xpm_list_t *trans_add = xpm_trans_get_add(config->handle);
-	xpm_pkg_t *pkg;
+	char *depstring = xlinpm_dep_compute_string(miss->depend);
+	xlinpm_list_t *trans_add = xlinpm_trans_get_add(config->handle);
+	xlinpm_pkg_t *pkg;
 	if(miss->causingpkg == NULL) {
 		/* package being installed/upgraded has unresolved dependency */
 		colon_printf(_("unable to satisfy dependency '%s' required by %s\n"),
 				depstring, miss->target);
-	} else if((pkg = xpm_pkg_find(trans_add, miss->causingpkg))) {
+	} else if((pkg = xlinpm_pkg_find(trans_add, miss->causingpkg))) {
 		/* upgrading a package breaks a local dependency */
 		colon_printf(_("installing %s (%s) breaks dependency '%s' required by %s\n"),
-				miss->causingpkg, xpm_pkg_get_version(pkg), depstring, miss->target);
+				miss->causingpkg, xlinpm_pkg_get_version(pkg), depstring, miss->target);
 	} else {
 		/* removing a package breaks a local dependency */
 		colon_printf(_("removing %s breaks dependency '%s' required by %s\n"),
@@ -763,49 +763,49 @@ static void print_broken_dep(xpm_depmissing_t *miss)
 
 int sync_prepare_execute(void)
 {
-	xpm_list_t *i, *packages, *data = NULL;
+	xlinpm_list_t *i, *packages, *data = NULL;
 	int retval = 0;
 
 	/* Step 2: "compute" the transaction based on targets and flags */
-	if(xpm_trans_prepare(config->handle, &data) == -1) {
-		xpm_errno_t err = xpm_errno(config->handle);
-		pm_printf(XPM_LOG_ERROR, _("failed to prepare transaction (%s)\n"),
-		        xpm_strerror(err));
+	if(xlinpm_trans_prepare(config->handle, &data) == -1) {
+		xlinpm_errno_t err = xlinpm_errno(config->handle);
+		pm_printf(XLINPM_LOG_ERROR, _("failed to prepare transaction (%s)\n"),
+		        xlinpm_strerror(err));
 		switch(err) {
-			case XPM_ERR_PKG_INVALID_ARCH:
-				for(i = data; i; i = xpm_list_next(i)) {
+			case XLINPM_ERR_PKG_INVALID_ARCH:
+				for(i = data; i; i = xlinpm_list_next(i)) {
 					char *pkg = i->data;
 					colon_printf(_("package %s does not have a valid architecture\n"), pkg);
 					free(pkg);
 				}
 				break;
-			case XPM_ERR_UNSATISFIED_DEPS:
-				for(i = data; i; i = xpm_list_next(i)) {
+			case XLINPM_ERR_UNSATISFIED_DEPS:
+				for(i = data; i; i = xlinpm_list_next(i)) {
 					print_broken_dep(i->data);
-					xpm_depmissing_free(i->data);
+					xlinpm_depmissing_free(i->data);
 				}
 				break;
-			case XPM_ERR_CONFLICTING_DEPS:
-				for(i = data; i; i = xpm_list_next(i)) {
-					xpm_conflict_t *conflict = i->data;
+			case XLINPM_ERR_CONFLICTING_DEPS:
+				for(i = data; i; i = xlinpm_list_next(i)) {
+					xlinpm_conflict_t *conflict = i->data;
 					/* only print reason if it contains new information */
-					if(conflict->reason->mod == XPM_DEP_MOD_ANY) {
+					if(conflict->reason->mod == XLINPM_DEP_MOD_ANY) {
 						colon_printf(_("%s-%s and %s-%s are in conflict\n"),
-								xpm_pkg_get_name(conflict->package1),
-								xpm_pkg_get_version(conflict->package1),
-								xpm_pkg_get_name(conflict->package2),
-								xpm_pkg_get_version(conflict->package2));
+								xlinpm_pkg_get_name(conflict->package1),
+								xlinpm_pkg_get_version(conflict->package1),
+								xlinpm_pkg_get_name(conflict->package2),
+								xlinpm_pkg_get_version(conflict->package2));
 					} else {
-						char *reason = xpm_dep_compute_string(conflict->reason);
+						char *reason = xlinpm_dep_compute_string(conflict->reason);
 						colon_printf(_("%s-%s and %s-%s are in conflict (%s)\n"),
-								xpm_pkg_get_name(conflict->package1),
-								xpm_pkg_get_version(conflict->package1),
-								xpm_pkg_get_name(conflict->package2),
-								xpm_pkg_get_version(conflict->package2),
+								xlinpm_pkg_get_name(conflict->package1),
+								xlinpm_pkg_get_version(conflict->package1),
+								xlinpm_pkg_get_name(conflict->package2),
+								xlinpm_pkg_get_version(conflict->package2),
 								reason);
 						free(reason);
 					}
-					xpm_conflict_free(conflict);
+					xlinpm_conflict_free(conflict);
 				}
 				break;
 			default:
@@ -815,7 +815,7 @@ int sync_prepare_execute(void)
 		goto cleanup;
 	}
 
-	packages = xpm_trans_get_add(config->handle);
+	packages = xlinpm_trans_get_add(config->handle);
 	if(packages == NULL) {
 		/* nothing to do: just exit without complaining */
 		if(!config->print) {
@@ -845,20 +845,20 @@ int sync_prepare_execute(void)
 	}
 
 	multibar_move_completed_up(true);
-	if(xpm_trans_commit(config->handle, &data) == -1) {
-		xpm_errno_t err = xpm_errno(config->handle);
-		pm_printf(XPM_LOG_ERROR, _("failed to commit transaction (%s)\n"),
-		        xpm_strerror(err));
+	if(xlinpm_trans_commit(config->handle, &data) == -1) {
+		xlinpm_errno_t err = xlinpm_errno(config->handle);
+		pm_printf(XLINPM_LOG_ERROR, _("failed to commit transaction (%s)\n"),
+		        xlinpm_strerror(err));
 		switch(err) {
-			case XPM_ERR_FILE_CONFLICTS:
-				for(i = data; i; i = xpm_list_next(i)) {
-					xpm_fileconflict_t *conflict = i->data;
+			case XLINPM_ERR_FILE_CONFLICTS:
+				for(i = data; i; i = xlinpm_list_next(i)) {
+					xlinpm_fileconflict_t *conflict = i->data;
 					switch(conflict->type) {
-						case XPM_FILECONFLICT_TARGET:
+						case XLINPM_FILECONFLICT_TARGET:
 							fprintf(stderr, _("%s exists in both '%s' and '%s'\n"),
 									conflict->file, conflict->target, conflict->ctarget);
 							break;
-						case XPM_FILECONFLICT_FILESYSTEM:
+						case XLINPM_FILECONFLICT_FILESYSTEM:
 							if(conflict->ctarget[0]) {
 								fprintf(stderr, _("%s: %s exists in filesystem (owned by %s)\n"),
 										conflict->target, conflict->file, conflict->ctarget);
@@ -868,13 +868,13 @@ int sync_prepare_execute(void)
 							}
 							break;
 					}
-					xpm_fileconflict_free(conflict);
+					xlinpm_fileconflict_free(conflict);
 				}
 				break;
-			case XPM_ERR_PKG_INVALID:
-			case XPM_ERR_PKG_INVALID_CHECKSUM:
-			case XPM_ERR_PKG_INVALID_SIG:
-				for(i = data; i; i = xpm_list_next(i)) {
+			case XLINPM_ERR_PKG_INVALID:
+			case XLINPM_ERR_PKG_INVALID_CHECKSUM:
+			case XLINPM_ERR_PKG_INVALID_SIG:
+				for(i = data; i; i = xlinpm_list_next(i)) {
 					char *filename = i->data;
 					fprintf(stderr, _("%s is invalid or corrupted\n"), filename);
 					free(filename);
@@ -891,7 +891,7 @@ int sync_prepare_execute(void)
 
 	/* Step 4: release transaction resources */
 cleanup:
-	xpm_list_free(data);
+	xlinpm_list_free(data);
 	if(trans_release() == -1) {
 		retval = 1;
 	}
@@ -899,9 +899,9 @@ cleanup:
 	return retval;
 }
 
-int xpm_sync(xpm_list_t *targets)
+int xpm_sync(xlinpm_list_t *targets)
 {
-	xpm_list_t *sync_dbs = NULL;
+	xlinpm_list_t *sync_dbs = NULL;
 
 	/* clean the cache */
 	if(config->op_s_clean) {
@@ -925,12 +925,12 @@ int xpm_sync(xpm_list_t *targets)
 		return 1;
 	}
 
-	sync_dbs = xpm_get_syncdbs(config->handle);
+	sync_dbs = xlinpm_get_syncdbs(config->handle);
 
 	if(config->op_s_sync) {
 		/* grab a fresh package list */
 		colon_printf(_("Synchronizing package databases...\n"));
-		xpm_logaction(config->handle, XPM_CALLER_PREFIX,
+		xlinpm_logaction(config->handle, XPM_CALLER_PREFIX,
 				"synchronizing package lists\n");
 		if(!sync_syncdbs(config->op_s_sync, sync_dbs)) {
 			return 1;
@@ -969,7 +969,7 @@ int xpm_sync(xpm_list_t *targets)
 		} else {
 			/* don't proceed here unless we have an operation that doesn't require a
 			 * target list */
-			pm_printf(XPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
+			pm_printf(XLINPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
 			return 1;
 		}
 	}
