@@ -31,7 +31,7 @@
 #include <wchar.h>
 #include <limits.h> /* UINT_MAX */
 
-#include <xpm.h>
+#include <xlinpm.h>
 
 /* xpm */
 #include "xpm.h"
@@ -47,7 +47,7 @@ static struct xpm_progress_bar *totalbar;
 
 /* delayed output during progress bar */
 static int on_progress = 0;
-static xpm_list_t *output = NULL;
+static xlinpm_list_t *output = NULL;
 
 /* update speed for the fill_progress based functions */
 #define UPDATE_SPEED_MS 200
@@ -79,7 +79,7 @@ struct xpm_multibar_ui {
 	 * If the download is in this list, then the UI can redraw the progress bar or change
 	 * the order of the bars (e.g. moving completed bars to the top of the list)
 	 */
-	xpm_list_t *active_downloads; /* List of type 'struct xpm_progress_bar' */
+	xlinpm_list_t *active_downloads; /* List of type 'struct xpm_progress_bar' */
 
 	/* Number of active download bars that multibar UI handles. */
 	size_t active_downloads_num;
@@ -195,7 +195,7 @@ static void fill_progress(const int percent, const int proglen)
 }
 
 static void flush_output_list(void) {
-	xpm_list_t *i = NULL;
+	xlinpm_list_t *i = NULL;
 	fflush(stdout);
 	for(i = output; i; i = i->next) {
 		fputs((const char *)i->data, stderr);
@@ -214,8 +214,8 @@ static int number_length(size_t n)
 	return digits;
 }
 
-/* callback to handle messages/notifications from libxpm transactions */
-void cb_event(void *ctx, xpm_event_t *event)
+/* callback to handle messages/notifications from libxlinpm transactions */
+void cb_event(void *ctx, xlinpm_event_t *event)
 {
 	(void)ctx;
 	if(config->print) {
@@ -223,103 +223,103 @@ void cb_event(void *ctx, xpm_event_t *event)
 		return;
 	}
 	switch(event->type) {
-		case XPM_EVENT_HOOK_START:
-			if(event->hook.when == XPM_HOOK_PRE_TRANSACTION) {
+		case XLINPM_EVENT_HOOK_START:
+			if(event->hook.when == XLINPM_HOOK_PRE_TRANSACTION) {
 				colon_printf(_("Running pre-transaction hooks...\n"));
 			} else {
 				colon_printf(_("Running post-transaction hooks...\n"));
 			}
 			break;
-		case XPM_EVENT_HOOK_RUN_START:
+		case XLINPM_EVENT_HOOK_RUN_START:
 			{
-				xpm_event_hook_run_t *e = &event->hook_run;
+				xlinpm_event_hook_run_t *e = &event->hook_run;
 				int digits = number_length(e->total);
 				printf("(%*zu/%*zu) %s\n", digits, e->position,
 						digits, e->total,
 						e->desc ? e->desc : e->name);
 			}
 			break;
-		case XPM_EVENT_CHECKDEPS_START:
+		case XLINPM_EVENT_CHECKDEPS_START:
 			printf(_("checking dependencies...\n"));
 			break;
-		case XPM_EVENT_FILECONFLICTS_START:
+		case XLINPM_EVENT_FILECONFLICTS_START:
 			if(config->noprogressbar) {
 				printf(_("checking for file conflicts...\n"));
 			}
 			break;
-		case XPM_EVENT_RESOLVEDEPS_START:
+		case XLINPM_EVENT_RESOLVEDEPS_START:
 			printf(_("resolving dependencies...\n"));
 			break;
-		case XPM_EVENT_INTERCONFLICTS_START:
+		case XLINPM_EVENT_INTERCONFLICTS_START:
 			printf(_("looking for conflicting packages...\n"));
 			break;
-		case XPM_EVENT_TRANSACTION_START:
+		case XLINPM_EVENT_TRANSACTION_START:
 			colon_printf(_("Processing package changes...\n"));
 			break;
-		case XPM_EVENT_PACKAGE_OPERATION_START:
+		case XLINPM_EVENT_PACKAGE_OPERATION_START:
 			if(config->noprogressbar) {
-				xpm_event_package_operation_t *e = &event->package_operation;
+				xlinpm_event_package_operation_t *e = &event->package_operation;
 				switch(e->operation) {
-					case XPM_PACKAGE_INSTALL:
-						printf(_("installing %s...\n"), xpm_pkg_get_name(e->newpkg));
+					case XLINPM_PACKAGE_INSTALL:
+						printf(_("installing %s...\n"), xlinpm_pkg_get_name(e->newpkg));
 						break;
-					case XPM_PACKAGE_UPGRADE:
-						printf(_("upgrading %s...\n"), xpm_pkg_get_name(e->newpkg));
+					case XLINPM_PACKAGE_UPGRADE:
+						printf(_("upgrading %s...\n"), xlinpm_pkg_get_name(e->newpkg));
 						break;
-					case XPM_PACKAGE_REINSTALL:
-						printf(_("reinstalling %s...\n"), xpm_pkg_get_name(e->newpkg));
+					case XLINPM_PACKAGE_REINSTALL:
+						printf(_("reinstalling %s...\n"), xlinpm_pkg_get_name(e->newpkg));
 						break;
-					case XPM_PACKAGE_DOWNGRADE:
-						printf(_("downgrading %s...\n"), xpm_pkg_get_name(e->newpkg));
+					case XLINPM_PACKAGE_DOWNGRADE:
+						printf(_("downgrading %s...\n"), xlinpm_pkg_get_name(e->newpkg));
 						break;
-					case XPM_PACKAGE_REMOVE:
-						printf(_("removing %s...\n"), xpm_pkg_get_name(e->oldpkg));
+					case XLINPM_PACKAGE_REMOVE:
+						printf(_("removing %s...\n"), xlinpm_pkg_get_name(e->oldpkg));
 						break;
 				}
 			}
 			break;
-		case XPM_EVENT_PACKAGE_OPERATION_DONE:
+		case XLINPM_EVENT_PACKAGE_OPERATION_DONE:
 			{
-				xpm_event_package_operation_t *e = &event->package_operation;
+				xlinpm_event_package_operation_t *e = &event->package_operation;
 				switch(e->operation) {
-					case XPM_PACKAGE_INSTALL:
+					case XLINPM_PACKAGE_INSTALL:
 						display_optdepends(e->newpkg);
 						break;
-					case XPM_PACKAGE_UPGRADE:
-					case XPM_PACKAGE_DOWNGRADE:
+					case XLINPM_PACKAGE_UPGRADE:
+					case XLINPM_PACKAGE_DOWNGRADE:
 						display_new_optdepends(e->oldpkg, e->newpkg);
 						break;
-					case XPM_PACKAGE_REINSTALL:
-					case XPM_PACKAGE_REMOVE:
+					case XLINPM_PACKAGE_REINSTALL:
+					case XLINPM_PACKAGE_REMOVE:
 						break;
 				}
 			}
 			break;
-		case XPM_EVENT_INTEGRITY_START:
+		case XLINPM_EVENT_INTEGRITY_START:
 			if(config->noprogressbar) {
 				printf(_("checking package integrity...\n"));
 			}
 			break;
-		case XPM_EVENT_KEYRING_START:
+		case XLINPM_EVENT_KEYRING_START:
 			if(config->noprogressbar) {
 				printf(_("checking keyring...\n"));
 			}
 			break;
-		case XPM_EVENT_KEY_DOWNLOAD_START:
+		case XLINPM_EVENT_KEY_DOWNLOAD_START:
 			printf(_("downloading required keys...\n"));
 			break;
-		case XPM_EVENT_LOAD_START:
+		case XLINPM_EVENT_LOAD_START:
 			if(config->noprogressbar) {
 				printf(_("loading package files...\n"));
 			}
 			break;
-		case XPM_EVENT_SCRIPTLET_INFO:
+		case XLINPM_EVENT_SCRIPTLET_INFO:
 			fputs(event->scriptlet_info.line, stdout);
 			break;
-		case XPM_EVENT_DB_RETRIEVE_START:
+		case XLINPM_EVENT_DB_RETRIEVE_START:
 			on_progress = 1;
 			break;
-		case XPM_EVENT_PKG_RETRIEVE_START:
+		case XLINPM_EVENT_PKG_RETRIEVE_START:
 			colon_printf(_("Retrieving packages...\n"));
 			on_progress = 1;
 			list_total_pkgs = event->pkg_retrieve.num;
@@ -330,65 +330,65 @@ void cb_event(void *ctx, xpm_event_t *event)
 				init_total_progressbar();
 			}
 			break;
-		case XPM_EVENT_DISKSPACE_START:
+		case XLINPM_EVENT_DISKSPACE_START:
 			if(config->noprogressbar) {
 				printf(_("checking available disk space...\n"));
 			}
 			break;
-		case XPM_EVENT_OPTDEP_REMOVAL:
+		case XLINPM_EVENT_OPTDEP_REMOVAL:
 			{
-				xpm_event_optdep_removal_t *e = &event->optdep_removal;
-				char *dep_string = xpm_dep_compute_string(e->optdep);
+				xlinpm_event_optdep_removal_t *e = &event->optdep_removal;
+				char *dep_string = xlinpm_dep_compute_string(e->optdep);
 				colon_printf(_("%s optionally requires %s\n"),
-						xpm_pkg_get_name(e->pkg),
+						xlinpm_pkg_get_name(e->pkg),
 						dep_string);
 				free(dep_string);
 			}
 			break;
-		case XPM_EVENT_DATABASE_MISSING:
+		case XLINPM_EVENT_DATABASE_MISSING:
 			if(!config->op_s_sync) {
-				pm_printf(XPM_LOG_WARNING,
+				pm_printf(XLINPM_LOG_WARNING,
 						"database file for '%s' does not exist (use '%s' to download)\n",
 						event->database_missing.dbname,
 						config->op == PM_OP_FILES ? "-Fy": "-Sy");
 			}
 			break;
-		case XPM_EVENT_PACNEW_CREATED:
+		case XLINPM_EVENT_PACNEW_CREATED:
 			{
-				xpm_event_pacnew_created_t *e = &event->pacnew_created;
+				xlinpm_event_pacnew_created_t *e = &event->pacnew_created;
 				if(on_progress) {
 					char *string = NULL;
-					pm_sprintf(&string, XPM_LOG_WARNING, _("%s installed as %s.pacnew\n"),
+					pm_sprintf(&string, XLINPM_LOG_WARNING, _("%s installed as %s.pacnew\n"),
 							e->file, e->file);
 					if(string != NULL) {
-						output = xpm_list_add(output, string);
+						output = xlinpm_list_add(output, string);
 					}
 				} else {
-					pm_printf(XPM_LOG_WARNING, _("%s installed as %s.pacnew\n"),
+					pm_printf(XLINPM_LOG_WARNING, _("%s installed as %s.pacnew\n"),
 							e->file, e->file);
 				}
 			}
 			break;
-		case XPM_EVENT_PACSAVE_CREATED:
+		case XLINPM_EVENT_PACSAVE_CREATED:
 			{
-				xpm_event_pacsave_created_t *e = &event->pacsave_created;
+				xlinpm_event_pacsave_created_t *e = &event->pacsave_created;
 				if(on_progress) {
 					char *string = NULL;
-					pm_sprintf(&string, XPM_LOG_WARNING, _("%s saved as %s.pacsave\n"),
+					pm_sprintf(&string, XLINPM_LOG_WARNING, _("%s saved as %s.pacsave\n"),
 							e->file, e->file);
 					if(string != NULL) {
-						output = xpm_list_add(output, string);
+						output = xlinpm_list_add(output, string);
 					}
 				} else {
-					pm_printf(XPM_LOG_WARNING, _("%s saved as %s.pacsave\n"),
+					pm_printf(XLINPM_LOG_WARNING, _("%s saved as %s.pacsave\n"),
 							e->file, e->file);
 				}
 			}
 			break;
-		case XPM_EVENT_DB_RETRIEVE_DONE:
-		case XPM_EVENT_DB_RETRIEVE_FAILED:
-		case XPM_EVENT_PKG_RETRIEVE_DONE:
-		case XPM_EVENT_PKG_RETRIEVE_FAILED:
+		case XLINPM_EVENT_DB_RETRIEVE_DONE:
+		case XLINPM_EVENT_DB_RETRIEVE_FAILED:
+		case XLINPM_EVENT_PKG_RETRIEVE_DONE:
+		case XLINPM_EVENT_PKG_RETRIEVE_FAILED:
 			console_cursor_move_end();
 			if(total_enabled) {
 				update_bar_finalstats(totalbar);
@@ -402,34 +402,34 @@ void cb_event(void *ctx, xpm_event_t *event)
 			on_progress = 0;
 			break;
 		/* all the simple done events, with fallthrough for each */
-		case XPM_EVENT_FILECONFLICTS_DONE:
-		case XPM_EVENT_CHECKDEPS_DONE:
-		case XPM_EVENT_RESOLVEDEPS_DONE:
-		case XPM_EVENT_INTERCONFLICTS_DONE:
-		case XPM_EVENT_TRANSACTION_DONE:
-		case XPM_EVENT_INTEGRITY_DONE:
-		case XPM_EVENT_KEYRING_DONE:
-		case XPM_EVENT_KEY_DOWNLOAD_DONE:
-		case XPM_EVENT_LOAD_DONE:
-		case XPM_EVENT_DISKSPACE_DONE:
-		case XPM_EVENT_HOOK_DONE:
-		case XPM_EVENT_HOOK_RUN_DONE:
+		case XLINPM_EVENT_FILECONFLICTS_DONE:
+		case XLINPM_EVENT_CHECKDEPS_DONE:
+		case XLINPM_EVENT_RESOLVEDEPS_DONE:
+		case XLINPM_EVENT_INTERCONFLICTS_DONE:
+		case XLINPM_EVENT_TRANSACTION_DONE:
+		case XLINPM_EVENT_INTEGRITY_DONE:
+		case XLINPM_EVENT_KEYRING_DONE:
+		case XLINPM_EVENT_KEY_DOWNLOAD_DONE:
+		case XLINPM_EVENT_LOAD_DONE:
+		case XLINPM_EVENT_DISKSPACE_DONE:
+		case XLINPM_EVENT_HOOK_DONE:
+		case XLINPM_EVENT_HOOK_RUN_DONE:
 			/* nothing */
 			break;
 	}
 	fflush(stdout);
 }
 
-/* callback to handle questions from libxpm transactions (yes/no) */
-void cb_question(void *ctx, xpm_question_t *question)
+/* callback to handle questions from libxlinpm transactions (yes/no) */
+void cb_question(void *ctx, xlinpm_question_t *question)
 {
 	(void)ctx;
 	const colstr_t *colstr = &config->colstr;
 
 	if(config->print) {
 		switch(question->type) {
-			case XPM_QUESTION_INSTALL_IGNOREPKG:
-			case XPM_QUESTION_REPLACE_PKG:
+			case XLINPM_QUESTION_INSTALL_IGNOREPKG:
+			case XLINPM_QUESTION_REPLACE_PKG:
 				question->any.answer = 1;
 				break;
 			default:
@@ -439,65 +439,65 @@ void cb_question(void *ctx, xpm_question_t *question)
 		return;
 	}
 	switch(question->type) {
-		case XPM_QUESTION_INSTALL_IGNOREPKG:
+		case XLINPM_QUESTION_INSTALL_IGNOREPKG:
 			{
-				xpm_question_install_ignorepkg_t *q = &question->install_ignorepkg;
+				xlinpm_question_install_ignorepkg_t *q = &question->install_ignorepkg;
 				if(!config->op_s_downloadonly) {
 					q->install = yesno(_("%s is in IgnorePkg/IgnoreGroup. Install anyway?"),
-							xpm_pkg_get_name(q->pkg));
+							xlinpm_pkg_get_name(q->pkg));
 				} else {
 					q->install = 1;
 				}
 			}
 			break;
-		case XPM_QUESTION_REPLACE_PKG:
+		case XLINPM_QUESTION_REPLACE_PKG:
 			{
-				xpm_question_replace_t *q = &question->replace;
+				xlinpm_question_replace_t *q = &question->replace;
 				q->replace = yesno(_("Replace %s with %s/%s?"),
-						xpm_pkg_get_name(q->oldpkg),
-						xpm_db_get_name(q->newdb),
-						xpm_pkg_get_name(q->newpkg));
+						xlinpm_pkg_get_name(q->oldpkg),
+						xlinpm_db_get_name(q->newdb),
+						xlinpm_pkg_get_name(q->newpkg));
 			}
 			break;
-		case XPM_QUESTION_CONFLICT_PKG:
+		case XLINPM_QUESTION_CONFLICT_PKG:
 			{
-				xpm_question_conflict_t *q = &question->conflict;
+				xlinpm_question_conflict_t *q = &question->conflict;
 				/* print conflict only if it contains new information */
-				if(strcmp(xpm_pkg_get_name(q->conflict->package1), q->conflict->reason->name) == 0
-						|| strcmp(xpm_pkg_get_name(q->conflict->package2), q->conflict->reason->name) == 0) {
+				if(strcmp(xlinpm_pkg_get_name(q->conflict->package1), q->conflict->reason->name) == 0
+						|| strcmp(xlinpm_pkg_get_name(q->conflict->package2), q->conflict->reason->name) == 0) {
 					q->remove = noyes(_("%s-%s%s%s and %s-%s%s%s are in conflict. Remove %s?"),
-							xpm_pkg_get_name(q->conflict->package1),
+							xlinpm_pkg_get_name(q->conflict->package1),
 							colstr->faint,
-							xpm_pkg_get_version(q->conflict->package1),
+							xlinpm_pkg_get_version(q->conflict->package1),
 							colstr->nocolor,
-							xpm_pkg_get_name(q->conflict->package2),
+							xlinpm_pkg_get_name(q->conflict->package2),
 							colstr->faint,
-							xpm_pkg_get_version(q->conflict->package2),
+							xlinpm_pkg_get_version(q->conflict->package2),
 							colstr->nocolor,
-							xpm_pkg_get_name(q->conflict->package2));
+							xlinpm_pkg_get_name(q->conflict->package2));
 				} else {
 					q->remove = noyes(_("%s-%s%s%s and %s-%s%s%s are in conflict (%s). Remove %s?"),
-							xpm_pkg_get_name(q->conflict->package1),
+							xlinpm_pkg_get_name(q->conflict->package1),
 							colstr->faint,
-							xpm_pkg_get_version(q->conflict->package1),
+							xlinpm_pkg_get_version(q->conflict->package1),
 							colstr->nocolor,
-							xpm_pkg_get_name(q->conflict->package2),
+							xlinpm_pkg_get_name(q->conflict->package2),
 							colstr->faint,
-							xpm_pkg_get_version(q->conflict->package2),
+							xlinpm_pkg_get_version(q->conflict->package2),
 							colstr->nocolor,
 							q->conflict->reason->name,
-							xpm_pkg_get_name(q->conflict->package2));
+							xlinpm_pkg_get_name(q->conflict->package2));
 				}
 			}
 			break;
-		case XPM_QUESTION_REMOVE_PKGS:
+		case XLINPM_QUESTION_REMOVE_PKGS:
 			{
-				xpm_question_remove_pkgs_t *q = &question->remove_pkgs;
-				xpm_list_t *namelist = NULL, *i;
+				xlinpm_question_remove_pkgs_t *q = &question->remove_pkgs;
+				xlinpm_list_t *namelist = NULL, *i;
 				size_t count = 0;
 				for(i = q->packages; i; i = i->next) {
-					namelist = xpm_list_add(namelist,
-							(char *)xpm_pkg_get_name(i->data));
+					namelist = xlinpm_list_add(namelist,
+							(char *)xlinpm_pkg_get_name(i->data));
 					count++;
 				}
 				colon_printf(_n(
@@ -510,14 +510,14 @@ void cb_question(void *ctx, xpm_question_t *question)
 							"Do you want to skip the above package for this upgrade?",
 							"Do you want to skip the above packages for this upgrade?",
 							count));
-				xpm_list_free(namelist);
+				xlinpm_list_free(namelist);
 			}
 			break;
-		case XPM_QUESTION_SELECT_PROVIDER:
+		case XLINPM_QUESTION_SELECT_PROVIDER:
 			{
-				xpm_question_select_provider_t *q = &question->select_provider;
-				size_t count = xpm_list_count(q->providers);
-				char *depstring = xpm_dep_compute_string(q->depend);
+				xlinpm_question_select_provider_t *q = &question->select_provider;
+				size_t count = xlinpm_list_count(q->providers);
+				char *depstring = xlinpm_dep_compute_string(q->depend);
 				colon_printf(_n("There is %zu provider available for %s\n",
 						"There are %zu providers available for %s:\n", count),
 						count, depstring);
@@ -526,18 +526,18 @@ void cb_question(void *ctx, xpm_question_t *question)
 				q->use_index = select_question(count);
 			}
 			break;
-		case XPM_QUESTION_CORRUPTED_PKG:
+		case XLINPM_QUESTION_CORRUPTED_PKG:
 			{
-				xpm_question_corrupted_t *q = &question->corrupted;
+				xlinpm_question_corrupted_t *q = &question->corrupted;
 				q->remove = yesno(_("File %s is corrupted (%s).\n"
 							"Do you want to delete it?"),
 						q->filepath,
-						xpm_strerror(q->reason));
+						xlinpm_strerror(q->reason));
 			}
 			break;
-		case XPM_QUESTION_IMPORT_KEY:
+		case XLINPM_QUESTION_IMPORT_KEY:
 			{
-				xpm_question_import_key_t *q = &question->import_key;
+				xlinpm_question_import_key_t *q = &question->import_key;
 				/* the uid is unknown with db signatures */
 				if (q->uid == NULL) {
 					q->import = yesno(_("Import PGP key %s?"),
@@ -558,7 +558,7 @@ void cb_question(void *ctx, xpm_question_t *question)
 }
 
 /* callback to handle display of transaction progress */
-void cb_progress(void *ctx, xpm_progress_t event, const char *pkgname,
+void cb_progress(void *ctx, xlinpm_progress_t event, const char *pkgname,
 		int percent, size_t howmany, size_t current)
 {
 	static int prevpercent;
@@ -604,34 +604,34 @@ void cb_progress(void *ctx, xpm_progress_t event, const char *pkgname,
 
 	/* set text of message to display */
 	switch(event) {
-		case XPM_PROGRESS_ADD_START:
+		case XLINPM_PROGRESS_ADD_START:
 			opr = _("installing");
 			break;
-		case XPM_PROGRESS_UPGRADE_START:
+		case XLINPM_PROGRESS_UPGRADE_START:
 			opr = _("upgrading");
 			break;
-		case XPM_PROGRESS_DOWNGRADE_START:
+		case XLINPM_PROGRESS_DOWNGRADE_START:
 			opr = _("downgrading");
 			break;
-		case XPM_PROGRESS_REINSTALL_START:
+		case XLINPM_PROGRESS_REINSTALL_START:
 			opr = _("reinstalling");
 			break;
-		case XPM_PROGRESS_REMOVE_START:
+		case XLINPM_PROGRESS_REMOVE_START:
 			opr = _("removing");
 			break;
-		case XPM_PROGRESS_CONFLICTS_START:
+		case XLINPM_PROGRESS_CONFLICTS_START:
 			opr = _("checking for file conflicts");
 			break;
-		case XPM_PROGRESS_DISKSPACE_START:
+		case XLINPM_PROGRESS_DISKSPACE_START:
 			opr = _("checking available disk space");
 			break;
-		case XPM_PROGRESS_INTEGRITY_START:
+		case XLINPM_PROGRESS_INTEGRITY_START:
 			opr = _("checking package integrity");
 			break;
-		case XPM_PROGRESS_KEYRING_START:
+		case XLINPM_PROGRESS_KEYRING_START:
 			opr = _("checking keys in keyring");
 			break;
-		case XPM_PROGRESS_LOAD_START:
+		case XLINPM_PROGRESS_LOAD_START:
 			opr = _("loading package files");
 			break;
 		default:
@@ -735,7 +735,7 @@ void console_cursor_move_end(void)
 static bool find_bar_for_filename(const char *filename, int *index, struct xpm_progress_bar **bar)
 {
 	int i = 0;
-	xpm_list_t *listitem = multibar_ui.active_downloads;
+	xlinpm_list_t *listitem = multibar_ui.active_downloads;
 	for(; listitem; listitem = listitem->next, i++) {
 		struct xpm_progress_bar *b = listitem->data;
 		if (strcmp(b->filename, filename) == 0) {
@@ -766,7 +766,7 @@ static char *clean_filename(const char *filename)
 	char *p;
 	char *fname = strdup(filename);
 	/* strip package or DB extension for cleaner look */
-	if((p = strstr(fname, ".pkg")) || (p = strstr(fname, ".db")) || (p = strstr(fname, ".files"))) {
+	if((p = strstr(fname, ".xpkg")) || (p = strstr(fname, ".db")) || (p = strstr(fname, ".files"))) {
 		fname[p - fname] = '\0';
 	}
 
@@ -878,7 +878,7 @@ static void draw_xpm_progress_bar(struct xpm_progress_bar *bar)
 	return;
 }
 
-static void dload_init_event(const char *filename, xpm_download_event_init_t *data)
+static void dload_init_event(const char *filename, xlinpm_download_event_init_t *data)
 {
 	(void)data;
 	char *cleaned_filename = clean_filename(filename);
@@ -895,7 +895,7 @@ static void dload_init_event(const char *filename, xpm_download_event_init_t *da
 	assert(bar->filename);
 	bar->init_time = get_time_ms();
 	bar->rate = 0.0;
-	multibar_ui.active_downloads = xpm_list_add(multibar_ui.active_downloads, bar);
+	multibar_ui.active_downloads = xlinpm_list_add(multibar_ui.active_downloads, bar);
 
 	console_cursor_move_end();
 	printf(" %s\n", cleaned_filename);
@@ -965,7 +965,7 @@ static void update_bar_finalstats(struct xpm_progress_bar *bar)
 }
 
 /* Handles download progress event */
-static void dload_progress_event(const char *filename, xpm_download_event_progress_t *data)
+static void dload_progress_event(const char *filename, xlinpm_download_event_progress_t *data)
 {
 	int index;
 	struct xpm_progress_bar *bar;
@@ -1001,7 +1001,7 @@ static void dload_progress_event(const char *filename, xpm_download_event_progre
 }
 
 /* download retried */
-static void dload_retry_event(const char *filename, xpm_download_event_retry_t *data) {
+static void dload_retry_event(const char *filename, xlinpm_download_event_retry_t *data) {
 	if(!dload_progressbar_enabled()) {
 		return;
 	}
@@ -1029,7 +1029,7 @@ static void dload_retry_event(const char *filename, xpm_download_event_retry_t *
 
 
 /* download completed */
-static void dload_complete_event(const char *filename, xpm_download_event_completed_t *data)
+static void dload_complete_event(const char *filename, xlinpm_download_event_completed_t *data)
 {
 	int index;
 	struct xpm_progress_bar *bar;
@@ -1048,7 +1048,7 @@ static void dload_complete_event(const char *filename, xpm_download_event_comple
 	bar->completed = true;
 
 	/* This may not have been initialized if the download finished before
-	 * an xpm_download_event_progress_t event happened */
+	 * an xlinpm_download_event_progress_t event happened */
 	bar->total_size = data->total;
 
 	if(data->result == 1) {
@@ -1066,7 +1066,7 @@ static void dload_complete_event(const char *filename, xpm_download_event_comple
 			 * Swap 0-th bar data with `index`-th one
 			 */
 			struct xpm_progress_bar *former_topbar = multibar_ui.active_downloads->data;
-			xpm_list_t *baritem = xpm_list_nth(multibar_ui.active_downloads, index);
+			xlinpm_list_t *baritem = xlinpm_list_nth(multibar_ui.active_downloads, index);
 			multibar_ui.active_downloads->data = bar;
 			baritem->data = former_topbar;
 
@@ -1089,12 +1089,12 @@ static void dload_complete_event(const char *filename, xpm_download_event_comple
 	 * in the list as we are not going to redraw it anymore.
 	 */
 	while(multibar_ui.active_downloads) {
-		xpm_list_t *head = multibar_ui.active_downloads;
+		xlinpm_list_t *head = multibar_ui.active_downloads;
 		struct xpm_progress_bar *j = head->data;
 		if(j->completed) {
 			multibar_ui.cursor_lineno--;
 			multibar_ui.active_downloads_num--;
-			multibar_ui.active_downloads = xpm_list_remove_item(
+			multibar_ui.active_downloads = xlinpm_list_remove_item(
 				multibar_ui.active_downloads, head);
 			free(head);
 			free(j->filename);
@@ -1112,7 +1112,7 @@ static int strendswith(const char *haystack, const char *needle)
 }
 
 /* Callback to handle display of download progress */
-void cb_download(void *ctx, const char *filename, xpm_download_event_type_t event, void *data)
+void cb_download(void *ctx, const char *filename, xlinpm_download_event_type_t event, void *data)
 {
 	(void)ctx;
 
@@ -1121,22 +1121,22 @@ void cb_download(void *ctx, const char *filename, xpm_download_event_type_t even
 		return;
 	}
 
-	if(event == XPM_DOWNLOAD_INIT) {
+	if(event == XLINPM_DOWNLOAD_INIT) {
 		dload_init_event(filename, data);
-	} else if(event == XPM_DOWNLOAD_PROGRESS) {
+	} else if(event == XLINPM_DOWNLOAD_PROGRESS) {
 		dload_progress_event(filename, data);
-	} else if(event == XPM_DOWNLOAD_RETRY) {
+	} else if(event == XLINPM_DOWNLOAD_RETRY) {
 		dload_retry_event(filename, data);
-	} else if(event == XPM_DOWNLOAD_COMPLETED) {
+	} else if(event == XLINPM_DOWNLOAD_COMPLETED) {
 		dload_complete_event(filename, data);
 	} else {
-		pm_printf(XPM_LOG_ERROR, _("unknown callback event type %d for %s\n"),
+		pm_printf(XLINPM_LOG_ERROR, _("unknown callback event type %d for %s\n"),
 				event, filename);
 	}
 }
 
 /* Callback to handle notifications from the library */
-void cb_log(void *ctx, xpm_loglevel_t level, const char *fmt, va_list args)
+void cb_log(void *ctx, xlinpm_loglevel_t level, const char *fmt, va_list args)
 {
 	(void)ctx;
 	if(!fmt || strlen(fmt) == 0) {
@@ -1147,7 +1147,7 @@ void cb_log(void *ctx, xpm_loglevel_t level, const char *fmt, va_list args)
 		char *string = NULL;
 		pm_vasprintf(&string, level, fmt, args);
 		if(string != NULL) {
-			output = xpm_list_add(output, string);
+			output = xlinpm_list_add(output, string);
 		}
 	} else {
 		pm_vfprintf(stderr, level, fmt, args);

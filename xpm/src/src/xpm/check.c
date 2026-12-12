@@ -31,14 +31,14 @@ static int check_file_exists(const char *pkgname, char *filepath, size_t rootlen
 {
 	/* use lstat to prevent errors from symlinks */
 	if(llstat(filepath, st) != 0) {
-		if(xpm_option_match_noextract(config->handle, filepath + rootlen) == 0) {
+		if(xlinpm_option_match_noextract(config->handle, filepath + rootlen) == 0) {
 			/* NoExtract */
 			return -1;
 		} else {
 			if(config->quiet) {
 				printf("%s %s\n", pkgname, filepath);
 			} else {
-				pm_printf(XPM_LOG_WARNING, "%s: %s (%s)\n",
+				pm_printf(XLINPM_LOG_WARNING, "%s: %s (%s)\n",
 						pkgname, filepath, strerror(errno));
 			}
 			return 1;
@@ -60,7 +60,7 @@ static int check_file_type(const char *pkgname, const char *filepath,
 		if(config->quiet) {
 			printf("%s %s\n", pkgname, filepath);
 		} else {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (File type mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (File type mismatch)\n"),
 					pkgname, filepath);
 		}
 		return 1;
@@ -79,7 +79,7 @@ static int check_file_permissions(const char *pkgname, const char *filepath,
 	if(st->st_uid != archive_entry_uid(entry)) {
 		errors++;
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (UID mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (UID mismatch)\n"),
 					pkgname, filepath);
 		}
 	}
@@ -88,7 +88,7 @@ static int check_file_permissions(const char *pkgname, const char *filepath,
 	if(st->st_gid != archive_entry_gid(entry)) {
 		errors++;
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (GID mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (GID mismatch)\n"),
 					pkgname, filepath);
 		}
 	}
@@ -98,7 +98,7 @@ static int check_file_permissions(const char *pkgname, const char *filepath,
 	if(fsmode != (~AE_IFMT & archive_entry_mode(entry))) {
 		errors++;
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (Permissions mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (Permissions mismatch)\n"),
 					pkgname, filepath);
 		}
 	}
@@ -120,7 +120,7 @@ static int check_file_time(const char *pkgname, const char *filepath,
 			return 0;
 		}
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (Modification time mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (Modification time mismatch)\n"),
 					pkgname, filepath);
 		}
 		return 1;
@@ -137,14 +137,14 @@ static int check_file_link(const char *pkgname, const char *filepath,
 
 	if(readlink(filepath, link, length) != st->st_size) {
 		/* this should not happen */
-		pm_printf(XPM_LOG_ERROR, _("unable to read symlink contents: %s\n"), filepath);
+		pm_printf(XLINPM_LOG_ERROR, _("unable to read symlink contents: %s\n"), filepath);
 		return 1;
 	}
 	link[length - 1] = '\0';
 
 	if(strcmp(link, archive_entry_symlink(entry)) != 0) {
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (Symlink path mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (Symlink path mismatch)\n"),
 					pkgname, filepath);
 		}
 		return 1;
@@ -167,7 +167,7 @@ static int check_file_size(const char *pkgname, const char *filepath,
 			return 0;
 		}
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (Size mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (Size mismatch)\n"),
 					pkgname, filepath);
 		}
 		return 1;
@@ -182,7 +182,7 @@ static int check_file_cksum(const char *pkgname, const char *filepath,
 {
 	if(!cksum_calc) {
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (failed to calculate %s checksum)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (failed to calculate %s checksum)\n"),
 					pkgname, filepath, cksum_name);
 		}
 		return 1;
@@ -190,7 +190,7 @@ static int check_file_cksum(const char *pkgname, const char *filepath,
 
 	if(!cksum_mtree) {
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (%s checksum information not available)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (%s checksum information not available)\n"),
 					pkgname, filepath, cksum_name);
 		}
 		return 1;
@@ -207,7 +207,7 @@ static int check_file_cksum(const char *pkgname, const char *filepath,
 			return 0;
 		}
 		if(!config->quiet) {
-			pm_printf(XPM_LOG_WARNING, _("%s: %s (%s checksum mismatch)\n"),
+			pm_printf(XLINPM_LOG_WARNING, _("%s: %s (%s checksum mismatch)\n"),
 					pkgname, filepath, cksum_name);
 		}
 		return 1;
@@ -222,7 +222,7 @@ static int check_file_sha256sum(const char *pkgname, const char *filepath,
 {
 	int errors = 0;
 #if ARCHIVE_VERSION_NUMBER >= 3005000
-	char *cksum_calc = xpm_compute_sha256sum(filepath);
+	char *cksum_calc = xlinpm_compute_sha256sum(filepath);
 	char *cksum_mtree = hex_representation(archive_entry_digest(entry,
 													ARCHIVE_ENTRY_DIGEST_SHA256), 32);
 	errors = check_file_cksum(pkgname, filepath, backup, "SHA256", cksum_calc,
@@ -234,35 +234,35 @@ static int check_file_sha256sum(const char *pkgname, const char *filepath,
 }
 
 /* Loop through the files of the package to check if they exist. */
-int check_pkg_fast(xpm_pkg_t *pkg)
+int check_pkg_fast(xlinpm_pkg_t *pkg)
 {
 	const char *root, *pkgname;
 	size_t errors = 0;
 	size_t rootlen;
 	char filepath[PATH_MAX];
-	xpm_filelist_t *filelist;
+	xlinpm_filelist_t *filelist;
 	size_t i;
 
-	root = xpm_option_get_root(config->handle);
+	root = xlinpm_option_get_root(config->handle);
 	rootlen = strlen(root);
 	if(rootlen + 1 > PATH_MAX) {
 		/* we are in trouble here */
-		pm_printf(XPM_LOG_ERROR, _("path too long: %s%s\n"), root, "");
+		pm_printf(XLINPM_LOG_ERROR, _("path too long: %s%s\n"), root, "");
 		return 1;
 	}
 	strcpy(filepath, root);
 
-	pkgname = xpm_pkg_get_name(pkg);
-	filelist = xpm_pkg_get_files(pkg);
+	pkgname = xlinpm_pkg_get_name(pkg);
+	filelist = xlinpm_pkg_get_files(pkg);
 	for(i = 0; i < filelist->count; i++) {
-		const xpm_file_t *file = filelist->files + i;
+		const xlinpm_file_t *file = filelist->files + i;
 		struct stat st;
 		int exists;
 		const char *path = file->name;
 		size_t plen = strlen(path);
 
 		if(rootlen + 1 + plen > PATH_MAX) {
-			pm_printf(XPM_LOG_WARNING, _("path too long: %s%s\n"), root, path);
+			pm_printf(XLINPM_LOG_WARNING, _("path too long: %s%s\n"), root, path);
 			continue;
 		}
 		strcpy(filepath + rootlen, path);
@@ -272,7 +272,7 @@ int check_pkg_fast(xpm_pkg_t *pkg)
 			int expect_dir = path[plen - 1] == '/' ? 1 : 0;
 			int is_dir = S_ISDIR(st.st_mode) ? 1 : 0;
 			if(expect_dir != is_dir) {
-				pm_printf(XPM_LOG_WARNING, _("%s: %s (File type mismatch)\n"),
+				pm_printf(XLINPM_LOG_WARNING, _("%s: %s (File type mismatch)\n"),
 						pkgname, filepath);
 				++errors;
 			}
@@ -292,7 +292,7 @@ int check_pkg_fast(xpm_pkg_t *pkg)
 }
 
 /* Loop though files in a package and perform full file property checking. */
-int check_pkg_full(xpm_pkg_t *pkg)
+int check_pkg_full(xlinpm_pkg_t *pkg)
 {
 	const char *root, *pkgname;
 	size_t errors = 0;
@@ -300,18 +300,18 @@ int check_pkg_full(xpm_pkg_t *pkg)
 	struct archive *mtree;
 	struct archive_entry *entry = NULL;
 	size_t file_count = 0;
-	const xpm_list_t *lp;
+	const xlinpm_list_t *lp;
 
-	root = xpm_option_get_root(config->handle);
+	root = xlinpm_option_get_root(config->handle);
 	rootlen = strlen(root);
 	if(rootlen + 1 > PATH_MAX) {
 		/* we are in trouble here */
-		pm_printf(XPM_LOG_ERROR, _("path too long: %s%s\n"), root, "");
+		pm_printf(XLINPM_LOG_ERROR, _("path too long: %s%s\n"), root, "");
 		return 1;
 	}
 
-	pkgname = xpm_pkg_get_name(pkg);
-	mtree = xpm_pkg_mtree_open(pkg);
+	pkgname = xlinpm_pkg_get_name(pkg);
+	mtree = xlinpm_pkg_mtree_open(pkg);
 	if(mtree == NULL) {
 		/* TODO: check error to confirm failure due to no mtree file */
 		if(!config->quiet) {
@@ -320,7 +320,7 @@ int check_pkg_full(xpm_pkg_t *pkg)
 		return 0;
 	}
 
-	while(xpm_pkg_mtree_next(pkg, mtree, &entry) == 0) {
+	while(xlinpm_pkg_mtree_next(pkg, mtree, &entry) == 0) {
 		struct stat st;
 		const char *path = archive_entry_pathname(entry);
 		char filepath[PATH_MAX];
@@ -346,21 +346,21 @@ int check_pkg_full(xpm_pkg_t *pkg)
 				continue;
 			}
 
-			/* Do not append root directory as xpm_option_get_dbpath is already
+			/* Do not append root directory as xlinpm_option_get_dbpath is already
 			 * an absolute path */
 			filepath_len = snprintf(filepath, PATH_MAX, "%slocal/%s-%s/%s",
-					xpm_option_get_dbpath(config->handle),
-					pkgname, xpm_pkg_get_version(pkg), dbfile);
+					xlinpm_option_get_dbpath(config->handle),
+					pkgname, xlinpm_pkg_get_version(pkg), dbfile);
 			if(filepath_len >= PATH_MAX) {
-				pm_printf(XPM_LOG_WARNING, _("path too long: %slocal/%s-%s/%s\n"),
-						xpm_option_get_dbpath(config->handle),
-						pkgname, xpm_pkg_get_version(pkg), dbfile);
+				pm_printf(XLINPM_LOG_WARNING, _("path too long: %slocal/%s-%s/%s\n"),
+						xlinpm_option_get_dbpath(config->handle),
+						pkgname, xlinpm_pkg_get_version(pkg), dbfile);
 				continue;
 			}
 		} else {
 			filepath_len = snprintf(filepath, PATH_MAX, "%s%s", root, path);
 			if(filepath_len >= PATH_MAX) {
-				pm_printf(XPM_LOG_WARNING, _("path too long: %s%s\n"), root, path);
+				pm_printf(XLINPM_LOG_WARNING, _("path too long: %s%s\n"), root, path);
 				continue;
 			}
 		}
@@ -379,7 +379,7 @@ int check_pkg_full(xpm_pkg_t *pkg)
 		type = archive_entry_filetype(entry);
 
 		if(type != AE_IFDIR && type != AE_IFREG && type != AE_IFLNK) {
-			pm_printf(XPM_LOG_WARNING, _("file type not recognized: %s%s\n"), root, path);
+			pm_printf(XLINPM_LOG_WARNING, _("file type not recognized: %s%s\n"), root, path);
 			continue;
 		}
 
@@ -396,8 +396,8 @@ int check_pkg_full(xpm_pkg_t *pkg)
 
 		/* the following checks are expected to fail if a backup file has been
 		   modified */
-		for(lp = xpm_pkg_get_backup(pkg); lp; lp = lp->next) {
-			xpm_backup_t *bl = lp->data;
+		for(lp = xlinpm_pkg_get_backup(pkg); lp; lp = lp->next) {
+			xlinpm_backup_t *bl = lp->data;
 
 			if(strcmp(path, bl->name) == 0) {
 				backup = 1;
@@ -422,7 +422,7 @@ int check_pkg_full(xpm_pkg_t *pkg)
 		errors += (file_errors != 0 ? 1 : 0);
 	}
 
-	xpm_pkg_mtree_close(pkg, mtree);
+	xlinpm_pkg_mtree_close(pkg, mtree);
 
 	if(!config->quiet) {
 		printf(_n("%s: %jd total file, ", "%s: %jd total files, ",

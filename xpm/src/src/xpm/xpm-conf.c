@@ -24,14 +24,14 @@
 
 const char *myname = "xpm-conf", *myver = "1.0.0";
 
-xpm_list_t *directives = NULL;
+xlinpm_list_t *directives = NULL;
 char sep = '\n', *repo_name = NULL;
 const char *config_file = NULL;
 int repo_list = 0, verbose = 0;
 
 static void cleanup(void)
 {
-	xpm_list_free(directives);
+	xlinpm_list_free(directives);
 	config_free(config);
 }
 
@@ -126,7 +126,7 @@ static void parse_opts(int argc, char **argv)
 
 static void list_repos(void)
 {
-	xpm_list_t *r;
+	xlinpm_list_t *r;
 	for(r = config->repos; r; r = r->next) {
 		config_repo_t *repo = r->data;
 		if(!repo_name || strcmp(repo->name, repo_name) == 0) {
@@ -161,9 +161,9 @@ static void show_int(const char *directive, unsigned int val)
 	printf("%u%c", val, sep);
 }
 
-static void show_list_str(const char *directive, xpm_list_t *list)
+static void show_list_str(const char *directive, xlinpm_list_t *list)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	for(i = list; i; i = i->next) {
 		show_str(directive, i->data);
 	}
@@ -179,20 +179,20 @@ static void show_cleanmethod(const char *directive, unsigned int method)
 	}
 }
 
-static void show_siglevel(const char *directive, xpm_siglevel_t level, int pkgonly)
+static void show_siglevel(const char *directive, xlinpm_siglevel_t level, int pkgonly)
 {
-	if(level == XPM_SIG_USE_DEFAULT) {
+	if(level == XLINPM_SIG_USE_DEFAULT) {
 		return;
 	}
 
-	if(level & XPM_SIG_PACKAGE) {
-		if(level & XPM_SIG_PACKAGE_OPTIONAL) {
+	if(level & XLINPM_SIG_PACKAGE) {
+		if(level & XLINPM_SIG_PACKAGE_OPTIONAL) {
 			show_str(directive, "PackageOptional");
 		} else {
 			show_str(directive, "PackageRequired");
 		}
 
-		if(level & XPM_SIG_PACKAGE_UNKNOWN_OK) {
+		if(level & XLINPM_SIG_PACKAGE_UNKNOWN_OK) {
 			show_str(directive, "PackageTrustAll");
 		} else {
 			show_str(directive, "PackageTrustedOnly");
@@ -205,14 +205,14 @@ static void show_siglevel(const char *directive, xpm_siglevel_t level, int pkgon
 		return;
 	}
 
-	if(level & XPM_SIG_DATABASE) {
-		if(level & XPM_SIG_DATABASE_OPTIONAL) {
+	if(level & XLINPM_SIG_DATABASE) {
+		if(level & XLINPM_SIG_DATABASE_OPTIONAL) {
 			show_str(directive, "DatabaseOptional");
 		} else {
 			show_str(directive, "DatabaseRequired");
 		}
 
-		if(level & XPM_SIG_DATABASE_UNKNOWN_OK) {
+		if(level & XLINPM_SIG_DATABASE_UNKNOWN_OK) {
 			show_str(directive, "DatabaseTrustAll");
 		} else {
 			show_str(directive, "DatabaseTrustedOnly");
@@ -224,19 +224,19 @@ static void show_siglevel(const char *directive, xpm_siglevel_t level, int pkgon
 
 static void show_usage(const char *directive, int usage)
 {
-	if(usage == XPM_DB_USAGE_ALL) {
+	if(usage == XLINPM_DB_USAGE_ALL) {
 		show_str(directive, "All");
 	} else {
-		if(usage & XPM_DB_USAGE_SYNC) {
+		if(usage & XLINPM_DB_USAGE_SYNC) {
 			show_str(directive, "Sync");
 		}
-		if(usage & XPM_DB_USAGE_SEARCH) {
+		if(usage & XLINPM_DB_USAGE_SEARCH) {
 			show_str(directive, "Search");
 		}
-		if(usage & XPM_DB_USAGE_INSTALL) {
+		if(usage & XLINPM_DB_USAGE_INSTALL) {
 			show_str(directive, "Install");
 		}
-		if(usage & XPM_DB_USAGE_UPGRADE) {
+		if(usage & XLINPM_DB_USAGE_UPGRADE) {
 			show_str(directive, "Upgrade");
 		}
 	}
@@ -252,7 +252,7 @@ static void dump_repo(config_repo_t *repo)
 
 static void dump_config(void)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 
 	printf("[options]%c", sep);
 
@@ -301,7 +301,7 @@ static void dump_config(void)
 static int list_repo_directives(void)
 {
 	int ret = 0;
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	config_repo_t *repo = NULL;
 
 	for(i = config->repos; i; i = i->next) {
@@ -345,7 +345,7 @@ static int list_repo_directives(void)
 static int list_directives(void)
 {
 	int ret = 0;
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 
 	if(!directives) {
 		dump_config();
@@ -452,10 +452,10 @@ int main(int argc, char **argv)
 #endif
 
 	for(; optind < argc; optind++) {
-		directives = xpm_list_add(directives, argv[optind]);
+		directives = xlinpm_list_add(directives, argv[optind]);
 	}
 
-	if(xpm_list_count(directives) != 1) {
+	if(xlinpm_list_count(directives) != 1) {
 		verbose = 1;
 	}
 

@@ -173,8 +173,8 @@ msgid "Failed to add %s file to package."
 msgstr "無法將 %s 檔加入軟體包中。"
 
 #: scripts/xpm-build.sh.in:616
-msgid "Generating .MTREE file..."
-msgstr "正在生成 .MTREE 檔..."
+msgid "Generating .XMTREE file..."
+msgstr "正在生成 .XMTREE 檔..."
 
 #: scripts/xpm-build.sh.in:622
 msgid "Compressing package..."
@@ -276,8 +276,8 @@ msgid "  -d, --nodeps     Skip all dependency checks"
 msgstr "  -d, --nodeps     略過所有依賴關係檢查"
 
 #: scripts/xpm-build.sh.in:892
-msgid "  -D, --dir <dir>  Change to directory <dir> before processing PKGBUILD"
-msgstr "  -D, --dir <dir>  在處理 PKGBUILD 前先變更至目錄 <dir>"
+msgid "  -D, --dir <dir>  Change to directory <dir> before processing XBUILD"
+msgstr "  -D, --dir <dir>  在處理 XBUILD 前先變更至目錄 <dir>"
 
 #: scripts/xpm-build.sh.in:893
 #, sh-printf-format
@@ -389,8 +389,8 @@ msgid "  --packagelist    Only list package filepaths that would be produced"
 msgstr "  --packagelist    僅列出將要生成的軟體包檔案路徑"
 
 #: scripts/xpm-build.sh.in:917
-msgid "  --printsrcinfo   Print the generated SRCINFO and exit"
-msgstr "  --printsrcinfo   印出已生成的 SRCINFO 並離開"
+msgid "  --printsrcinfo   Print the generated XSRCINFO and exit"
+msgstr "  --printsrcinfo   印出已生成的 XSRCINFO 並離開"
 
 #: scripts/xpm-build.sh.in:918
 #, sh-printf-format
@@ -1055,9 +1055,9 @@ msgstr "\\n請見 %s(8) 瞭解更多可用選項的細節與描述。\\n"
 
 #: scripts/repo-add.sh.in:96
 msgid ""
-"Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.pkg.tar.gz\\n"
+"Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.xpkg.tar.gz\\n"
 msgstr ""
-"範例：repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.pkg.tar.gz\\n"
+"範例：repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.xpkg.tar.gz\\n"
 
 #: scripts/repo-add.sh.in:98
 msgid "Example:  repo-remove /path/to/repo.db.tar.gz kernel26\\n"
@@ -1450,7 +1450,7 @@ msgstr "找不到來源檔"
 
 #: scripts/libxpmbuild/lint_config/buildenv.sh.in:43
 #: scripts/libxpmbuild/lint_config/buildenv.sh.in:54
-#: scripts/libxpmbuild/lint_pkgbuild/options.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/options.sh.in:52
 #, sh-printf-format
 msgid "%s array contains unknown option '%s'"
 msgstr "%s 陣列包含未知選項「%s」"
@@ -1471,24 +1471,24 @@ msgid "PACKAGER should have the format 'Example Name <email@address.invalid>'"
 msgstr "PACKAGER 應該有如 'Example Name <email@address.invalid>' 的格式"
 
 #: scripts/libxpmbuild/lint_config/paths.sh.in:39
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:50
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:53
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:50
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:53
 #, sh-printf-format
 msgid "%s contains invalid characters: '%s'"
 msgstr "%s 包含無效字元：「%s」"
 
 #: scripts/libxpmbuild/lint_config/variable.sh.in:47
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:40
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:52
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:72
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:82
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:40
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:72
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:82
 #, sh-printf-format
 msgid "%s should be an array"
 msgstr "%s 必須為一陣列"
 
 #: scripts/libxpmbuild/lint_config/variable.sh.in:57
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:62
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:90
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:62
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:90
 #, sh-printf-format
 msgid "%s should not be an array"
 msgstr "%s 不應為一陣列"
@@ -1516,142 +1516,142 @@ msgstr "%s 記錄檔不在軟體包中：%s"
 msgid "Checking for packaging issues..."
 msgstr "正在檢查軟體包問題……"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:38
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:38
 #, sh-printf-format
 msgid "Can not use '%s' architecture with other architectures"
 msgstr "不能將「%s」架構與其他架構一起使用"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:44
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:44
 #, sh-printf-format
 msgid "%s can not contain duplicate values"
 msgstr "%s 不能包含重複的值"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:59
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:37
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:65
-#: scripts/libxpmbuild/lint_pkgbuild/pkgrel.sh.in:35
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:59
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:37
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:65
+#: scripts/libxpmbuild/lint_xbuild/pkgrel.sh.in:35
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:36
 #, sh-printf-format
 msgid "%s is not allowed to be empty."
 msgstr "%s 不可以空白。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:66
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:66
 #, sh-printf-format
 msgid "%s is not available for the '%s' architecture."
 msgstr "%s 並未提供「%s」架構使用。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:91
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:91
 #, sh-printf-format
 msgid ""
 "Overriden %s in package_%s() contains value not in global directive: '%s'"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:43
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:65
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:43
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:65
 #, sh-printf-format
 msgid ""
 "Can not provide architecture specific variables for the '%s' architecture: %s"
 msgstr "不能為「%s」架構提供架構特有的值：%s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:53
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:74
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:53
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:74
 #, sh-printf-format
 msgid "%s can not be architecture specific: %s"
 msgstr "%s 不能為架構專屬：%s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/backup.sh.in:45
+#: scripts/libxpmbuild/lint_xbuild/backup.sh.in:45
 #, sh-printf-format
 msgid "%s entry should not contain leading slash : %s"
 msgstr "%s 條目不應有起頭 / 斜線：%s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/epoch.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/epoch.sh.in:36
 #, sh-printf-format
 msgid "%s must be an integer, not %s."
 msgstr "%s 必須是整數，而不是 %s。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:38
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:38
 #, sh-printf-format
 msgid "Conflicting %s and %s functions in %s"
 msgstr "函式 %s 與函式 %s 衝突，在 %s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:41
 #, sh-printf-format
 msgid "Missing %s function in %s"
 msgstr "遺失 %s 函式於 %s 中"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:46
 #, sh-printf-format
 msgid "Extra %s function for split package '%s'"
 msgstr "額外的 %s 函式來拆解軟體包「%s」"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:51
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:51
 #, sh-printf-format
 msgid "Missing %s function for split package '%s'"
 msgstr "遺失 %s 函式以切分「%s」軟體包"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function_variable.sh.in:46
-#: scripts/libxpmbuild/lint_pkgbuild/package_function_variable.sh.in:55
+#: scripts/libxpmbuild/lint_xbuild/package_function_variable.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/package_function_variable.sh.in:55
 #, sh-printf-format
 msgid "%s can not be set inside a package function"
 msgstr "%s 不能在軟體包函式內設定"
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:41
 #, sh-printf-format
 msgid "%s is not allowed to start with a hyphen."
 msgstr "不允許 %s 以 - 減號起頭。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:45
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:45
 #, sh-printf-format
 msgid "%s is not allowed to start with a dot."
 msgstr "%s 不允許以 . 點號起頭。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:49
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:49
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:46
 #, sh-printf-format
 msgid "%s may only contain ascii characters."
 msgstr "%s 可能包含 ASCII 字元。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgrel.sh.in:40
+#: scripts/libxpmbuild/lint_xbuild/pkgrel.sh.in:40
 #, sh-printf-format
 msgid "%s must be of the form 'integer[.integer]', not %s."
 msgstr "%s 必須為「整數[.整數]」的形式，不是 %s。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:41
 #, sh-printf-format
 msgid ""
 "%s is not allowed to contain colons, forward slashes, hyphens or whitespace."
 msgstr "%s 不能有 ; 分號、斜線、- 連字號或空白。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/provides.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/provides.sh.in:46
 #, sh-printf-format
 msgid "%s array cannot contain comparison (< or >) operators."
 msgstr "%s 陣列不含比較運算子 (< 或 >)。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/source.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/source.sh.in:36
 msgid "Sparse arrays are not allowed for source"
 msgstr "來源不允許稀疏陣列"
 
-#: scripts/libxpmbuild/lint_pkgbuild/util.sh.in:34
+#: scripts/libxpmbuild/lint_xbuild/util.sh.in:34
 #, sh-printf-format
 msgid "%s file (%s) does not exist or is not a regular file."
 msgstr "%s 檔 (%s) 不存在，或不是正規檔案。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:108
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:108
 #, sh-printf-format
 msgid "%s does not allow empty values."
 msgstr "%s 不允許空值。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:44
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:44
 #, sh-printf-format
 msgid "%s array: Entries must contain exactly one equal sign, e.g. key=value."
 msgstr "%s 陣列：條目必須包含且僅包含一個等號，例如 key=value。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:48
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:48
 #, sh-printf-format
 msgid "%s array: The key part of an entry must not be empty."
 msgstr "%s 陣列：條目中的鍵部分不得為空。"
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:52
 #, sh-printf-format
 msgid "%s array: The key 'pkgtype' is reserved for xpm-build."
 msgstr "%s 陣列：「pkgtype」鍵保留供 xpm-build 使用。"

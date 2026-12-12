@@ -24,7 +24,7 @@
 #include <stdarg.h>
 #include <string.h>
 
-#include <xpm_list.h>
+#include <xlinpm_list.h>
 
 #include "util-common.h"
 
@@ -42,18 +42,18 @@
 #endif
 
 typedef struct _pm_target_t {
-	xpm_pkg_t *remove;
-	xpm_pkg_t *install;
+	xlinpm_pkg_t *remove;
+	xlinpm_pkg_t *install;
 	int is_explicit;
 } pm_target_t;
 
 void trans_init_error(void);
-/* flags is a bitfield of xpm_transflag_t flags */
+/* flags is a bitfield of xlinpm_transflag_t flags */
 int trans_init(int flags, int check_valid);
 int trans_release(void);
 int needs_root(void);
 int check_syncdbs(size_t need_repos, int check_valid);
-int sync_syncdbs(int level, xpm_list_t *syncs);
+int sync_syncdbs(int level, xlinpm_list_t *syncs);
 unsigned short getcols(void);
 void columns_cache_reset(void);
 int rmrf(const char *path);
@@ -62,18 +62,18 @@ char *strreplace(const char *str, const char *needle, const char *replace);
 void string_display(const char *title, const char *string, unsigned short cols);
 double humanize_size(off_t bytes, const char target_unit, int precision,
 		const char **label);
-void list_display(const char *title, const xpm_list_t *list,
+void list_display(const char *title, const xlinpm_list_t *list,
 		unsigned short maxcols);
-void list_display_linebreak(const char *title, const xpm_list_t *list,
+void list_display_linebreak(const char *title, const xlinpm_list_t *list,
 		unsigned short maxcols);
-void signature_display(const char *title, xpm_siglist_t *siglist,
+void signature_display(const char *title, xlinpm_siglist_t *siglist,
 		unsigned short maxcols);
 void display_targets(void);
 int str_cmp(const void *s1, const void *s2);
-void display_new_optdepends(xpm_pkg_t *oldpkg, xpm_pkg_t *newpkg);
-void display_optdepends(xpm_pkg_t *pkg);
-void print_packages(const xpm_list_t *packages);
-void select_display(const xpm_list_t *pkglist);
+void display_new_optdepends(xlinpm_pkg_t *oldpkg, xlinpm_pkg_t *newpkg);
+void display_optdepends(xlinpm_pkg_t *pkg);
+void print_packages(const xlinpm_list_t *packages);
+void select_display(const xlinpm_list_t *pkglist);
 int select_question(int count);
 int multiselect_question(char *array, int count);
 int colon_printf(const char *format, ...) __attribute__((format(printf, 1, 2)));
@@ -90,10 +90,10 @@ void console_cursor_move_end(void);
 void console_erase_line(void);
 char *resolve_path(const char *path, const char *option);
 
-int pm_printf(xpm_loglevel_t level, const char *format, ...) __attribute__((format(printf,2,3)));
+int pm_printf(xlinpm_loglevel_t level, const char *format, ...) __attribute__((format(printf,2,3)));
 int pm_asprintf(char **string, const char *format, ...) __attribute__((format(printf,2,3)));
-int pm_vfprintf(FILE *stream, xpm_loglevel_t level, const char *format, va_list args) __attribute__((format(printf,3,0)));
-int pm_sprintf(char **string, xpm_loglevel_t level, const char *format, ...) __attribute__((format(printf,3,4)));
-int pm_vasprintf(char **string, xpm_loglevel_t level, const char *format, va_list args) __attribute__((format(printf,3,0)));
+int pm_vfprintf(FILE *stream, xlinpm_loglevel_t level, const char *format, va_list args) __attribute__((format(printf,3,0)));
+int pm_sprintf(char **string, xlinpm_loglevel_t level, const char *format, ...) __attribute__((format(printf,3,4)));
+int pm_vasprintf(char **string, xlinpm_loglevel_t level, const char *format, va_list args) __attribute__((format(printf,3,0)));
 
 #endif /* PM_UTIL_H */

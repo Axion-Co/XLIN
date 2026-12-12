@@ -39,8 +39,8 @@
 #include <termios.h> /* tcflush */
 #endif
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "util.h"
@@ -71,7 +71,7 @@ enum {
 
 #define PRINT_FORMAT_LIST(temp, format, func, extract) \
 	if(strstr(temp, format)) { \
-		xpm_list_t *lst = func(pkg); \
+		xlinpm_list_t *lst = func(pkg); \
 		char *cl = concat_list(lst, (formatfn)extract); \
 		string = strreplace(temp, format, cl); \
 		free(cl); \
@@ -86,7 +86,7 @@ int trans_init(int flags, int check_valid)
 
 	check_syncdbs(0, check_valid);
 
-	ret = xpm_trans_init(config->handle, flags);
+	ret = xlinpm_trans_init(config->handle, flags);
 	if(ret == -1) {
 		trans_init_error();
 		return -1;
@@ -96,12 +96,12 @@ int trans_init(int flags, int check_valid)
 
 void trans_init_error(void)
 {
-	xpm_errno_t err = xpm_errno(config->handle);
-	pm_printf(XPM_LOG_ERROR, _("failed to init transaction (%s)\n"),
-			xpm_strerror(err));
-	if(err == XPM_ERR_HANDLE_LOCK) {
-		const char *lockfile = xpm_option_get_lockfile(config->handle);
-		pm_printf(XPM_LOG_ERROR, _("could not lock database: %s\n"),
+	xlinpm_errno_t err = xlinpm_errno(config->handle);
+	pm_printf(XLINPM_LOG_ERROR, _("failed to init transaction (%s)\n"),
+			xlinpm_strerror(err));
+	if(err == XLINPM_ERR_HANDLE_LOCK) {
+		const char *lockfile = xlinpm_option_get_lockfile(config->handle);
+		pm_printf(XLINPM_LOG_ERROR, _("could not lock database: %s\n"),
 					strerror(errno));
 		if(access(lockfile, F_OK) == 0) {
 			fprintf(stderr, _("  if you're sure a package manager is not already\n"
@@ -112,9 +112,9 @@ void trans_init_error(void)
 
 int trans_release(void)
 {
-	if(xpm_trans_release(config->handle) == -1) {
-		pm_printf(XPM_LOG_ERROR, _("failed to release transaction (%s)\n"),
-				xpm_strerror(xpm_errno(config->handle)));
+	if(xlinpm_trans_release(config->handle) == -1) {
+		pm_printf(XLINPM_LOG_ERROR, _("failed to release transaction (%s)\n"),
+				xlinpm_strerror(xlinpm_errno(config->handle)));
 		return -1;
 	}
 	return 0;
@@ -142,21 +142,21 @@ int needs_root(void)
 int check_syncdbs(size_t need_repos, int check_valid)
 {
 	int ret = 0;
-	xpm_list_t *i;
-	xpm_list_t *sync_dbs = xpm_get_syncdbs(config->handle);
+	xlinpm_list_t *i;
+	xlinpm_list_t *sync_dbs = xlinpm_get_syncdbs(config->handle);
 
 	if(need_repos && sync_dbs == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("no usable package repositories configured.\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("no usable package repositories configured.\n"));
 		return 1;
 	}
 
 	if(check_valid) {
 		/* ensure all known dbs are valid */
-		for(i = sync_dbs; i; i = xpm_list_next(i)) {
-			xpm_db_t *db = i->data;
-			if(xpm_db_get_valid(db)) {
-				pm_printf(XPM_LOG_ERROR, _("database '%s' is not valid (%s)\n"),
-						xpm_db_get_name(db), xpm_strerror(xpm_errno(config->handle)));
+		for(i = sync_dbs; i; i = xlinpm_list_next(i)) {
+			xlinpm_db_t *db = i->data;
+			if(xlinpm_db_get_valid(db)) {
+				pm_printf(XLINPM_LOG_ERROR, _("database '%s' is not valid (%s)\n"),
+						xlinpm_db_get_name(db), xlinpm_strerror(xlinpm_errno(config->handle)));
 				ret = 1;
 			}
 		}
@@ -164,16 +164,16 @@ int check_syncdbs(size_t need_repos, int check_valid)
 	return ret;
 }
 
-int sync_syncdbs(int level, xpm_list_t *syncs)
+int sync_syncdbs(int level, xlinpm_list_t *syncs)
 {
 	int ret;
 	int force = (level < 2 ? 0 : 1);
 
 	multibar_move_completed_up(false);
-	ret = xpm_db_update(config->handle, syncs, force);
+	ret = xlinpm_db_update(config->handle, syncs, force);
 	if(ret < 0) {
-		pm_printf(XPM_LOG_ERROR, _("failed to synchronize all databases (%s)\n"),
-			xpm_strerror(xpm_errno(config->handle)));
+		pm_printf(XLINPM_LOG_ERROR, _("failed to synchronize all databases (%s)\n"),
+			xlinpm_strerror(xlinpm_errno(config->handle)));
 	}
 
 	return (ret >= 0);
@@ -362,7 +362,7 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 {
 	const char *p = NULL, *q = NULL;
 	char *newstr = NULL, *newp = NULL;
-	xpm_list_t *i = NULL, *list = NULL;
+	xlinpm_list_t *i = NULL, *list = NULL;
 	size_t needlesz = strlen(needle), replacesz;
 	size_t newsz;
 
@@ -377,7 +377,7 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 	p = str;
 	q = strstr(p, needle);
 	while(q) {
-		list = xpm_list_add(list, (char *)q);
+		list = xlinpm_list_add(list, (char *)q);
 		p = q + needlesz;
 		q = strstr(p, needle);
 	}
@@ -389,7 +389,7 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 	/* size of new string = size of old string + "number of occurrences of needle"
 	 * x "size difference between replace and needle" */
 	newsz = strlen(str) + 1 +
-		xpm_list_count(list) * (replacesz - needlesz);
+		xlinpm_list_count(list) * (replacesz - needlesz);
 	newstr = calloc(newsz, sizeof(char));
 	if(!newstr) {
 		return NULL;
@@ -397,7 +397,7 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 
 	p = str;
 	newp = newstr;
-	for(i = list; i; i = xpm_list_next(i)) {
+	for(i = list; i; i = xlinpm_list_next(i)) {
 		q = i->data;
 		if(q > p) {
 			/* add chars between this occurrence and last occurrence, if any */
@@ -408,7 +408,7 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 		newp += replacesz;
 		p = q + needlesz;
 	}
-	xpm_list_free(list);
+	xlinpm_list_free(list);
 
 	if(*p) {
 		/* add the rest of 'p' */
@@ -420,11 +420,11 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 
 typedef char *(*formatfn)(void*);
 
-static char *concat_list(xpm_list_t *lst, formatfn fn)
+static char *concat_list(xlinpm_list_t *lst, formatfn fn)
 {
 	char *output = NULL, *tmp = NULL;
 
-	for(xpm_list_t *i = lst; i; i = xpm_list_next(i)) {
+	for(xlinpm_list_t *i = lst; i; i = xlinpm_list_next(i)) {
 		char *str = fn ? fn(i->data) : i->data;
 
 		if(str == NULL) {
@@ -500,7 +500,7 @@ static size_t string_length(const char *s)
 	return len;
 }
 
-static void add_table_cell(xpm_list_t **row, char *label, int mode)
+static void add_table_cell(xlinpm_list_t **row, char *label, int mode)
 {
 	struct table_cell_t *cell = malloc(sizeof(struct table_cell_t));
 
@@ -508,7 +508,7 @@ static void add_table_cell(xpm_list_t **row, char *label, int mode)
 	cell->mode = mode;
 	cell->len = string_length(label);
 
-	*row = xpm_list_add(*row, cell);
+	*row = xlinpm_list_add(*row, cell);
 }
 
 static void table_free_cell(void *ptr)
@@ -523,24 +523,24 @@ static void table_free_cell(void *ptr)
 	}
 }
 
-static void table_free(xpm_list_t *headers, xpm_list_t *rows)
+static void table_free(xlinpm_list_t *headers, xlinpm_list_t *rows)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 
-	xpm_list_free_inner(headers, table_free_cell);
+	xlinpm_list_free_inner(headers, table_free_cell);
 
-	for(i = rows; i; i = xpm_list_next(i)) {
-		xpm_list_free_inner(i->data, table_free_cell);
-		xpm_list_free(i->data);
+	for(i = rows; i; i = xlinpm_list_next(i)) {
+		xlinpm_list_free_inner(i->data, table_free_cell);
+		xlinpm_list_free(i->data);
 	}
 
-	xpm_list_free(headers);
-	xpm_list_free(rows);
+	xlinpm_list_free(headers);
+	xlinpm_list_free(rows);
 }
 
-static void add_transaction_sizes_row(xpm_list_t **rows, char *label, off_t size)
+static void add_transaction_sizes_row(xlinpm_list_t **rows, char *label, off_t size)
 {
-	xpm_list_t *row = NULL;
+	xlinpm_list_t *row = NULL;
 	char *str;
 	const char *units;
 	double s = humanize_size(size, 'M', 2, &units);
@@ -549,7 +549,7 @@ static void add_transaction_sizes_row(xpm_list_t **rows, char *label, off_t size
 	add_table_cell(&row, label, CELL_TITLE);
 	add_table_cell(&row, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
-	*rows = xpm_list_add(*rows, row);
+	*rows = xlinpm_list_add(*rows, row);
 }
 
 void string_display(const char *title, const char *string, unsigned short cols)
@@ -567,15 +567,15 @@ void string_display(const char *title, const char *string, unsigned short cols)
 	printf("\n");
 }
 
-static void table_print_line(const xpm_list_t *line, short col_padding,
+static void table_print_line(const xlinpm_list_t *line, short col_padding,
 		size_t colcount, const size_t *widths, const int *has_data)
 {
 	size_t i;
 	int need_padding = 0;
-	const xpm_list_t *curcell;
+	const xlinpm_list_t *curcell;
 
 	for(i = 0, curcell = line; curcell && i < colcount;
-			i++, curcell = xpm_list_next(curcell)) {
+			i++, curcell = xlinpm_list_next(curcell)) {
 		const struct table_cell_t *cell = curcell->data;
 		const char *str = (cell->label ? cell->label : "");
 		int cell_width;
@@ -616,11 +616,11 @@ static void table_print_line(const xpm_list_t *line, short col_padding,
  *
  * @return the total width of the table; 0 on failure
  */
-static size_t table_calc_widths(const xpm_list_t *header,
-		const xpm_list_t *rows, short padding, size_t totalcols,
+static size_t table_calc_widths(const xlinpm_list_t *header,
+		const xlinpm_list_t *rows, short padding, size_t totalcols,
 		size_t **widths, int **has_data)
 {
-	const xpm_list_t *i;
+	const xlinpm_list_t *i;
 	size_t curcol, totalwidth = 0, usefulcols = 0;
 	size_t *colwidths;
 	int *coldata;
@@ -637,17 +637,17 @@ static size_t table_calc_widths(const xpm_list_t *header,
 		return 0;
 	}
 	/* header determines column count and initial values of longest_strs */
-	for(i = header, curcol = 0; i; i = xpm_list_next(i), curcol++) {
+	for(i = header, curcol = 0; i; i = xlinpm_list_next(i), curcol++) {
 		const struct table_cell_t *row = i->data;
 		colwidths[curcol] = row->len;
 		/* note: header does not determine whether column has data */
 	}
 
 	/* now find the longest string in each column */
-	for(i = rows; i; i = xpm_list_next(i)) {
+	for(i = rows; i; i = xlinpm_list_next(i)) {
 		/* grab first column of each row and iterate through columns */
-		const xpm_list_t *j = i->data;
-		for(curcol = 0; j; j = xpm_list_next(j), curcol++) {
+		const xlinpm_list_t *j = i->data;
+		for(curcol = 0; j; j = xlinpm_list_next(j), curcol++) {
 			const struct table_cell_t *cell = j->data;
 			size_t str_len = cell ? cell->len : 0;
 
@@ -660,7 +660,7 @@ static size_t table_calc_widths(const xpm_list_t *header,
 		}
 	}
 
-	for(i = header, curcol = 0; i; i = xpm_list_next(i), curcol++) {
+	for(i = header, curcol = 0; i; i = xlinpm_list_next(i), curcol++) {
 		/* only include columns that have data */
 		if(coldata[curcol]) {
 			usefulcols++;
@@ -687,11 +687,11 @@ static size_t table_calc_widths(const xpm_list_t *header,
  * @param cols the number of columns available in the terminal
  * @return -1 if not enough terminal cols available, else 0
  */
-static int table_display(const xpm_list_t *header,
-		const xpm_list_t *rows, unsigned short cols)
+static int table_display(const xlinpm_list_t *header,
+		const xlinpm_list_t *rows, unsigned short cols)
 {
 	const unsigned short padding = 2;
-	const xpm_list_t *i, *first;
+	const xlinpm_list_t *i, *first;
 	size_t *widths = NULL, totalcols, totalwidth;
 	int *has_data = NULL;
 	int ret = 0;
@@ -704,12 +704,12 @@ static int table_display(const xpm_list_t *header,
 	 * entry of the rows array. */
 	first = header ? header : rows->data;
 
-	totalcols = xpm_list_count(first);
+	totalcols = xlinpm_list_count(first);
 	totalwidth = table_calc_widths(first, rows, padding, totalcols,
 			&widths, &has_data);
 	/* return -1 if terminal is not wide enough */
 	if(cols && totalwidth > cols) {
-		pm_printf(XPM_LOG_WARNING,
+		pm_printf(XLINPM_LOG_WARNING,
 				_("insufficient columns available for table display\n"));
 		ret = -1;
 		goto cleanup;
@@ -724,7 +724,7 @@ static int table_display(const xpm_list_t *header,
 		printf("\n");
 	}
 
-	for(i = rows; i; i = xpm_list_next(i)) {
+	for(i = rows; i; i = xlinpm_list_next(i)) {
 		table_print_line(i->data, padding, totalcols, widths, has_data);
 	}
 
@@ -734,10 +734,10 @@ cleanup:
 	return ret;
 }
 
-void list_display(const char *title, const xpm_list_t *list,
+void list_display(const char *title, const xlinpm_list_t *list,
 		unsigned short maxcols)
 {
-	const xpm_list_t *i;
+	const xlinpm_list_t *i;
 	size_t len = 0;
 
 	if(title) {
@@ -752,7 +752,7 @@ void list_display(const char *title, const xpm_list_t *list,
 		const char *str = list->data;
 		fputs(str, stdout);
 		cols += string_length(str);
-		for(i = xpm_list_next(list); i; i = xpm_list_next(i)) {
+		for(i = xlinpm_list_next(list); i; i = xlinpm_list_next(i)) {
 			str = i->data;
 			size_t s = string_length(str);
 			/* wrap only if we have enough usable column space */
@@ -775,7 +775,7 @@ void list_display(const char *title, const xpm_list_t *list,
 	}
 }
 
-void list_display_linebreak(const char *title, const xpm_list_t *list,
+void list_display_linebreak(const char *title, const xlinpm_list_t *list,
 		unsigned short maxcols)
 {
 	unsigned short len = 0;
@@ -788,12 +788,12 @@ void list_display_linebreak(const char *title, const xpm_list_t *list,
 	if(!list) {
 		printf("%s\n", _("None"));
 	} else {
-		const xpm_list_t *i;
+		const xlinpm_list_t *i;
 		/* Print the first element */
 		indentprint((const char *)list->data, len, maxcols);
 		printf("\n");
 		/* Print the rest */
-		for(i = xpm_list_next(list); i; i = xpm_list_next(i)) {
+		for(i = xlinpm_list_next(list); i; i = xlinpm_list_next(i)) {
 			size_t j;
 			for(j = 1; j <= len; j++) {
 				printf(" ");
@@ -804,7 +804,7 @@ void list_display_linebreak(const char *title, const xpm_list_t *list,
 	}
 }
 
-void signature_display(const char *title, xpm_siglist_t *siglist,
+void signature_display(const char *title, xlinpm_siglist_t *siglist,
 		unsigned short maxcols)
 {
 	unsigned short len = 0;
@@ -821,7 +821,7 @@ void signature_display(const char *title, xpm_siglist_t *siglist,
 			char *sigline;
 			const char *status, *validity, *name;
 			int ret;
-			xpm_sigresult_t *result = siglist->results + i;
+			xlinpm_sigresult_t *result = siglist->results + i;
 			/* Don't re-indent the first result */
 			if(i != 0) {
 				size_t j;
@@ -830,22 +830,22 @@ void signature_display(const char *title, xpm_siglist_t *siglist,
 				}
 			}
 			switch(result->status) {
-				case XPM_SIGSTATUS_VALID:
+				case XLINPM_SIGSTATUS_VALID:
 					status = _("Valid");
 					break;
-				case XPM_SIGSTATUS_KEY_EXPIRED:
+				case XLINPM_SIGSTATUS_KEY_EXPIRED:
 					status = _("Key expired");
 					break;
-				case XPM_SIGSTATUS_SIG_EXPIRED:
+				case XLINPM_SIGSTATUS_SIG_EXPIRED:
 					status = _("Expired");
 					break;
-				case XPM_SIGSTATUS_INVALID:
+				case XLINPM_SIGSTATUS_INVALID:
 					status = _("Invalid");
 					break;
-				case XPM_SIGSTATUS_KEY_UNKNOWN:
+				case XLINPM_SIGSTATUS_KEY_UNKNOWN:
 					status = _("Key unknown");
 					break;
-				case XPM_SIGSTATUS_KEY_DISABLED:
+				case XLINPM_SIGSTATUS_KEY_DISABLED:
 					status = _("Key disabled");
 					break;
 				default:
@@ -853,16 +853,16 @@ void signature_display(const char *title, xpm_siglist_t *siglist,
 					break;
 			}
 			switch(result->validity) {
-				case XPM_SIGVALIDITY_FULL:
+				case XLINPM_SIGVALIDITY_FULL:
 					validity = _("full trust");
 					break;
-				case XPM_SIGVALIDITY_MARGINAL:
+				case XLINPM_SIGVALIDITY_MARGINAL:
 					validity = _("marginal trust");
 					break;
-				case XPM_SIGVALIDITY_NEVER:
+				case XLINPM_SIGVALIDITY_NEVER:
 					validity = _("never trust");
 					break;
-				case XPM_SIGVALIDITY_UNKNOWN:
+				case XLINPM_SIGVALIDITY_UNKNOWN:
 				default:
 					validity = _("unknown trust");
 					break;
@@ -881,9 +881,9 @@ void signature_display(const char *title, xpm_siglist_t *siglist,
 }
 
 /* creates a header row for use with table_display */
-static xpm_list_t *create_verbose_header(size_t count)
+static xlinpm_list_t *create_verbose_header(size_t count)
 {
-	xpm_list_t *ret = NULL;
+	xlinpm_list_t *ret = NULL;
 
 	char *header;
 	pm_asprintf(&header, "%s (%zu)", _("Package"), count);
@@ -898,44 +898,44 @@ static xpm_list_t *create_verbose_header(size_t count)
 }
 
 /* returns package info as list of strings */
-static xpm_list_t *create_verbose_row(pm_target_t *target)
+static xlinpm_list_t *create_verbose_row(pm_target_t *target)
 {
 	char *str;
 	off_t size = 0;
 	double human_size;
 	const char *label;
-	xpm_list_t *ret = NULL;
+	xlinpm_list_t *ret = NULL;
 
 	/* a row consists of the package name, */
 	if(target->install) {
-		const xpm_db_t *db = xpm_pkg_get_db(target->install);
+		const xlinpm_db_t *db = xlinpm_pkg_get_db(target->install);
 		if(db) {
-			pm_asprintf(&str, "%s/%s", xpm_db_get_name(db), xpm_pkg_get_name(target->install));
+			pm_asprintf(&str, "%s/%s", xlinpm_db_get_name(db), xlinpm_pkg_get_name(target->install));
 		} else {
-			pm_asprintf(&str, "%s", xpm_pkg_get_name(target->install));
+			pm_asprintf(&str, "%s", xlinpm_pkg_get_name(target->install));
 		}
 	} else {
-		pm_asprintf(&str, "%s", xpm_pkg_get_name(target->remove));
+		pm_asprintf(&str, "%s", xlinpm_pkg_get_name(target->remove));
 	}
 	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
 
 	/* old and new versions */
 	pm_asprintf(&str, "%s",
-			target->remove != NULL ? xpm_pkg_get_version(target->remove) : "");
+			target->remove != NULL ? xlinpm_pkg_get_version(target->remove) : "");
 	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
 
 	pm_asprintf(&str, "%s",
-			target->install != NULL ? xpm_pkg_get_version(target->install) : "");
+			target->install != NULL ? xlinpm_pkg_get_version(target->install) : "");
 	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
 
 	/* and size */
-	size -= target->remove ? xpm_pkg_get_isize(target->remove) : 0;
-	size += target->install ? xpm_pkg_get_isize(target->install) : 0;
+	size -= target->remove ? xlinpm_pkg_get_isize(target->remove) : 0;
+	size += target->install ? xlinpm_pkg_get_isize(target->install) : 0;
 	human_size = humanize_size(size, 'M', 2, &label);
 	pm_asprintf(&str, "%.2f %s", human_size, label);
 	add_table_cell(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
-	size = target->install ? xpm_pkg_download_size(target->install) : 0;
+	size = target->install ? xlinpm_pkg_download_size(target->install) : 0;
 	if(size != 0) {
 		human_size = humanize_size(size, 'M', 2, &label);
 		pm_asprintf(&str, "%.2f %s", human_size, label);
@@ -948,59 +948,59 @@ static xpm_list_t *create_verbose_row(pm_target_t *target)
 }
 
 /* prepare a list of pkgs to display */
-static void _display_targets(xpm_list_t *targets, int verbose)
+static void _display_targets(xlinpm_list_t *targets, int verbose)
 {
 	char *str;
 	off_t isize = 0, rsize = 0, dlsize = 0;
 	unsigned short cols;
-	xpm_list_t *i, *names = NULL, *header = NULL, *rows = NULL;
+	xlinpm_list_t *i, *names = NULL, *header = NULL, *rows = NULL;
 
 	if(!targets) {
 		return;
 	}
 
 	/* gather package info */
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		pm_target_t *target = i->data;
 
 		if(target->install) {
-			dlsize += xpm_pkg_download_size(target->install);
-			isize += xpm_pkg_get_isize(target->install);
+			dlsize += xlinpm_pkg_download_size(target->install);
+			isize += xlinpm_pkg_get_isize(target->install);
 		}
 		if(target->remove) {
 			/* add up size of all removed packages */
-			rsize += xpm_pkg_get_isize(target->remove);
+			rsize += xlinpm_pkg_get_isize(target->remove);
 		}
 	}
 
 	/* form data for both verbose and non-verbose display */
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		pm_target_t *target = i->data;
 
 		if(verbose) {
-			rows = xpm_list_add(rows, create_verbose_row(target));
+			rows = xlinpm_list_add(rows, create_verbose_row(target));
 		}
 
 		if(target->install) {
-			pm_asprintf(&str, "%s%s-%s%s", xpm_pkg_get_name(target->install), config->colstr.faint,
-					xpm_pkg_get_version(target->install), config->colstr.nocolor);
+			pm_asprintf(&str, "%s%s-%s%s", xlinpm_pkg_get_name(target->install), config->colstr.faint,
+					xlinpm_pkg_get_version(target->install), config->colstr.nocolor);
 		} else if(isize == 0) {
-			pm_asprintf(&str, "%s%s-%s%s", xpm_pkg_get_name(target->remove), config->colstr.faint,
-					xpm_pkg_get_version(target->remove), config->colstr.nocolor);
+			pm_asprintf(&str, "%s%s-%s%s", xlinpm_pkg_get_name(target->remove), config->colstr.faint,
+					xlinpm_pkg_get_version(target->remove), config->colstr.nocolor);
 		} else {
-			pm_asprintf(&str, "%s%s-%s %s[%s]%s", xpm_pkg_get_name(target->remove), config->colstr.faint,
-					xpm_pkg_get_version(target->remove), config->colstr.nocolor, _("removal"), config->colstr.nocolor);
+			pm_asprintf(&str, "%s%s-%s %s[%s]%s", xlinpm_pkg_get_name(target->remove), config->colstr.faint,
+					xlinpm_pkg_get_version(target->remove), config->colstr.nocolor, _("removal"), config->colstr.nocolor);
 		}
-		names = xpm_list_add(names, str);
+		names = xlinpm_list_add(names, str);
 	}
 
 	/* print to screen */
-	pm_asprintf(&str, "%s (%zu)", _("Packages"), xpm_list_count(targets));
+	pm_asprintf(&str, "%s (%zu)", _("Packages"), xlinpm_list_count(targets));
 	printf("\n");
 
 	cols = getcols();
 	if(verbose) {
-		header = create_verbose_header(xpm_list_count(targets));
+		header = create_verbose_header(xlinpm_list_count(targets));
 		if(table_display(header, rows, cols) != 0) {
 			/* fallback to list display if table wouldn't fit */
 			list_display(str, names, cols);
@@ -1043,78 +1043,78 @@ static int target_cmp(const void *p1, const void *p2)
 		return targ1->is_explicit > targ2->is_explicit;
 	}
 	const char *name1 = targ1->install ?
-		xpm_pkg_get_name(targ1->install) : xpm_pkg_get_name(targ1->remove);
+		xlinpm_pkg_get_name(targ1->install) : xlinpm_pkg_get_name(targ1->remove);
 	const char *name2 = targ2->install ?
-		xpm_pkg_get_name(targ2->install) : xpm_pkg_get_name(targ2->remove);
+		xlinpm_pkg_get_name(targ2->install) : xlinpm_pkg_get_name(targ2->remove);
 	return strcmp(name1, name2);
 }
 
 static int pkg_cmp(const void *p1, const void *p2)
 {
 	/* explicit cast due to (un)necessary removal of const */
-	xpm_pkg_t *pkg1 = (xpm_pkg_t *)p1;
-	xpm_pkg_t *pkg2 = (xpm_pkg_t *)p2;
-	return strcmp(xpm_pkg_get_name(pkg1), xpm_pkg_get_name(pkg2));
+	xlinpm_pkg_t *pkg1 = (xlinpm_pkg_t *)p1;
+	xlinpm_pkg_t *pkg2 = (xlinpm_pkg_t *)p2;
+	return strcmp(xlinpm_pkg_get_name(pkg1), xlinpm_pkg_get_name(pkg2));
 }
 
 void display_targets(void)
 {
-	xpm_list_t *i, *targets = NULL;
-	xpm_db_t *db_local = xpm_get_localdb(config->handle);
+	xlinpm_list_t *i, *targets = NULL;
+	xlinpm_db_t *db_local = xlinpm_get_localdb(config->handle);
 
-	for(i = xpm_trans_get_add(config->handle); i; i = xpm_list_next(i)) {
-		xpm_pkg_t *pkg = i->data;
+	for(i = xlinpm_trans_get_add(config->handle); i; i = xlinpm_list_next(i)) {
+		xlinpm_pkg_t *pkg = i->data;
 		pm_target_t *targ = calloc(1, sizeof(pm_target_t));
 		if(!targ) return;
 		targ->install = pkg;
-		targ->remove = xpm_db_get_pkg(db_local, xpm_pkg_get_name(pkg));
-		if(xpm_list_find(config->explicit_adds, pkg, pkg_cmp)) {
+		targ->remove = xlinpm_db_get_pkg(db_local, xlinpm_pkg_get_name(pkg));
+		if(xlinpm_list_find(config->explicit_adds, pkg, pkg_cmp)) {
 			targ->is_explicit = 1;
 		}
-		targets = xpm_list_add(targets, targ);
+		targets = xlinpm_list_add(targets, targ);
 	}
-	for(i = xpm_trans_get_remove(config->handle); i; i = xpm_list_next(i)) {
-		xpm_pkg_t *pkg = i->data;
+	for(i = xlinpm_trans_get_remove(config->handle); i; i = xlinpm_list_next(i)) {
+		xlinpm_pkg_t *pkg = i->data;
 		pm_target_t *targ = calloc(1, sizeof(pm_target_t));
 		if(!targ) return;
 		targ->remove = pkg;
-		if(xpm_list_find(config->explicit_removes, pkg, pkg_cmp)) {
+		if(xlinpm_list_find(config->explicit_removes, pkg, pkg_cmp)) {
 			targ->is_explicit = 1;
 		}
-		targets = xpm_list_add(targets, targ);
+		targets = xlinpm_list_add(targets, targ);
 	}
 
-	targets = xpm_list_msort(targets, xpm_list_count(targets), target_cmp);
+	targets = xlinpm_list_msort(targets, xlinpm_list_count(targets), target_cmp);
 	_display_targets(targets, config->verbosepkglists);
 	FREELIST(targets);
 }
 
-static off_t pkg_get_size(xpm_pkg_t *pkg)
+static off_t pkg_get_size(xlinpm_pkg_t *pkg)
 {
 	switch(config->op) {
 		case PM_OP_SYNC:
-			return xpm_pkg_download_size(pkg);
+			return xlinpm_pkg_download_size(pkg);
 		case PM_OP_UPGRADE:
-			return xpm_pkg_get_size(pkg);
+			return xlinpm_pkg_get_size(pkg);
 		default:
-			return xpm_pkg_get_isize(pkg);
+			return xlinpm_pkg_get_isize(pkg);
 	}
 }
 
-static char *pkg_get_location(xpm_pkg_t *pkg)
+static char *pkg_get_location(xlinpm_pkg_t *pkg)
 {
-	xpm_list_t *servers;
+	xlinpm_list_t *servers;
 	char *string = NULL;
-	switch(xpm_pkg_get_origin(pkg)) {
-		case XPM_PKG_FROM_SYNCDB:
-			if(xpm_pkg_download_size(pkg) == 0) {
+	switch(xlinpm_pkg_get_origin(pkg)) {
+		case XLINPM_PKG_FROM_SYNCDB:
+			if(xlinpm_pkg_download_size(pkg) == 0) {
 				/* file is already in the package cache */
-				xpm_list_t *i;
-				const char *pkgfile = xpm_pkg_get_filename(pkg);
+				xlinpm_list_t *i;
+				const char *pkgfile = xlinpm_pkg_get_filename(pkg);
 				char path[PATH_MAX];
 				struct stat buf;
 
-				for(i = xpm_option_get_cachedirs(config->handle); i; i = i->next) {
+				for(i = xlinpm_option_get_cachedirs(config->handle); i; i = i->next) {
 					snprintf(path, PATH_MAX, "%s%s", (char *)i->data, pkgfile);
 					if(stat(path, &buf) == 0 && S_ISREG(buf.st_mode)) {
 						pm_asprintf(&string, "file://%s", path);
@@ -1123,22 +1123,22 @@ static char *pkg_get_location(xpm_pkg_t *pkg)
 				}
 			}
 
-			servers = xpm_db_get_servers(xpm_pkg_get_db(pkg));
+			servers = xlinpm_db_get_servers(xlinpm_pkg_get_db(pkg));
 			if(servers) {
 				pm_asprintf(&string, "%s/%s", (char *)(servers->data),
-						xpm_pkg_get_filename(pkg));
+						xlinpm_pkg_get_filename(pkg));
 				return string;
 			}
 
 			/* fallthrough - for theoretical serverless repos */
 			__attribute__((fallthrough));
 
-		case XPM_PKG_FROM_FILE:
-			return strdup(xpm_pkg_get_filename(pkg));
+		case XLINPM_PKG_FROM_FILE:
+			return strdup(xlinpm_pkg_get_filename(pkg));
 
-		case XPM_PKG_FROM_LOCALDB:
+		case XLINPM_PKG_FROM_LOCALDB:
 		default:
-			pm_asprintf(&string, "%s-%s", xpm_pkg_get_name(pkg), xpm_pkg_get_version(pkg));
+			pm_asprintf(&string, "%s-%s", xlinpm_pkg_get_name(pkg), xlinpm_pkg_get_version(pkg));
 			return string;
 	}
 }
@@ -1198,19 +1198,19 @@ double humanize_size(off_t bytes, const char target_unit, int precision,
 	return val;
 }
 
-void print_packages(const xpm_list_t *packages)
+void print_packages(const xlinpm_list_t *packages)
 {
-	const xpm_list_t *i;
+	const xlinpm_list_t *i;
 	if(!config->print_format) {
 		config->print_format = strdup("%l");
 	}
-	for(i = packages; i; i = xpm_list_next(i)) {
-		xpm_pkg_t *pkg = i->data;
+	for(i = packages; i; i = xlinpm_list_next(i)) {
+		xlinpm_pkg_t *pkg = i->data;
 		char *string = strdup(config->print_format);
 		char *temp = string;
 		/* %a : arch */
 		if(strstr(temp, "%a")) {
-			const char *arch = xpm_pkg_get_arch(pkg);
+			const char *arch = xlinpm_pkg_get_arch(pkg);
 			if(arch == NULL) {
 				arch = "";
 			}
@@ -1221,7 +1221,7 @@ void print_packages(const xpm_list_t *packages)
 		/* %b : build date */
 		if(strstr(temp, "%b")) {
 			char bdatestr[50] = "";
-			time_t bdate = (time_t)xpm_pkg_get_builddate(pkg);
+			time_t bdate = (time_t)xlinpm_pkg_get_builddate(pkg);
 			if(bdate != -1) {
 				strftime(bdatestr, 50, "%c", localtime(&bdate));
 				string = strreplace(temp, "%b", bdatestr);
@@ -1230,23 +1230,23 @@ void print_packages(const xpm_list_t *packages)
 			}
 		}
 		/* %d : description */
-		PRINT_FORMAT_STRING(temp, "%d", xpm_pkg_get_desc)
+		PRINT_FORMAT_STRING(temp, "%d", xlinpm_pkg_get_desc)
 		/* %e : pkgbase */
-		PRINT_FORMAT_STRING(temp, "%e", xpm_pkg_get_base)
+		PRINT_FORMAT_STRING(temp, "%e", xlinpm_pkg_get_base)
 		/* %f : filename */
-		PRINT_FORMAT_STRING(temp, "%f", xpm_pkg_get_filename)
+		PRINT_FORMAT_STRING(temp, "%f", xlinpm_pkg_get_filename)
 		/* %g : base64 encoded PGP signature */
-		PRINT_FORMAT_STRING(temp, "%g", xpm_pkg_get_base64_sig)
+		PRINT_FORMAT_STRING(temp, "%g", xlinpm_pkg_get_base64_sig)
 		/* %h : sha25sum */
-		PRINT_FORMAT_STRING(temp, "%h", xpm_pkg_get_sha256sum)
+		PRINT_FORMAT_STRING(temp, "%h", xlinpm_pkg_get_sha256sum)
 		/* %n : pkgname */
-		PRINT_FORMAT_STRING(temp, "%n", xpm_pkg_get_name)
+		PRINT_FORMAT_STRING(temp, "%n", xlinpm_pkg_get_name)
 		/* %p : packager */
-		PRINT_FORMAT_STRING(temp, "%p", xpm_pkg_get_packager)
+		PRINT_FORMAT_STRING(temp, "%p", xlinpm_pkg_get_packager)
 		/* %v : pkgver */
-		PRINT_FORMAT_STRING(temp, "%v", xpm_pkg_get_version)
+		PRINT_FORMAT_STRING(temp, "%v", xlinpm_pkg_get_version)
 		/* %m : md5sum */
-		PRINT_FORMAT_STRING(temp, "%m", xpm_pkg_get_md5sum)
+		PRINT_FORMAT_STRING(temp, "%m", xlinpm_pkg_get_md5sum)
 		/* %l : location */
 		if(strstr(temp, "%l")) {
 			char *pkgloc = pkg_get_location(pkg);
@@ -1258,9 +1258,9 @@ void print_packages(const xpm_list_t *packages)
 		/* %r : repo */
 		if(strstr(temp, "%r")) {
 			const char *repo = "local";
-			xpm_db_t *db = xpm_pkg_get_db(pkg);
+			xlinpm_db_t *db = xlinpm_pkg_get_db(pkg);
 			if(db) {
-				repo = xpm_db_get_name(db);
+				repo = xlinpm_db_get_name(db);
 			}
 			string = strreplace(temp, "%r", repo);
 			free(temp);
@@ -1276,25 +1276,25 @@ void print_packages(const xpm_list_t *packages)
 			temp = string;
 		}
 		/* %u : url */
-		PRINT_FORMAT_STRING(temp, "%u", xpm_pkg_get_url)
+		PRINT_FORMAT_STRING(temp, "%u", xlinpm_pkg_get_url)
 		/* %C : checkdepends */
-		PRINT_FORMAT_LIST(temp, "%C", xpm_pkg_get_checkdepends, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%C", xlinpm_pkg_get_checkdepends, xlinpm_dep_compute_string)
 		/* %D : depends */
-		PRINT_FORMAT_LIST(temp, "%D", xpm_pkg_get_depends, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%D", xlinpm_pkg_get_depends, xlinpm_dep_compute_string)
 		/* %G : groups */
-		PRINT_FORMAT_LIST(temp, "%G", xpm_pkg_get_groups, NULL)
+		PRINT_FORMAT_LIST(temp, "%G", xlinpm_pkg_get_groups, NULL)
 		/* %H : conflicts */
-		PRINT_FORMAT_LIST(temp, "%H", xpm_pkg_get_conflicts, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%H", xlinpm_pkg_get_conflicts, xlinpm_dep_compute_string)
 		/* %M : makedepends */
-		PRINT_FORMAT_LIST(temp, "%M", xpm_pkg_get_makedepends, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%M", xlinpm_pkg_get_makedepends, xlinpm_dep_compute_string)
 		/* %O : optdepends */
-		PRINT_FORMAT_LIST(temp, "%O", xpm_pkg_get_optdepends, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%O", xlinpm_pkg_get_optdepends, xlinpm_dep_compute_string)
 		/* %P : provides */
-		PRINT_FORMAT_LIST(temp, "%P", xpm_pkg_get_provides, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%P", xlinpm_pkg_get_provides, xlinpm_dep_compute_string)
 		/* %R : replaces */
-		PRINT_FORMAT_LIST(temp, "%R", xpm_pkg_get_replaces, xpm_dep_compute_string)
+		PRINT_FORMAT_LIST(temp, "%R", xlinpm_pkg_get_replaces, xlinpm_dep_compute_string)
 		/* %L : license */
-		PRINT_FORMAT_LIST(temp, "%L", xpm_pkg_get_licenses, NULL)
+		PRINT_FORMAT_LIST(temp, "%L", xlinpm_pkg_get_licenses, NULL)
 
 		printf("%s\n", string);
 		free(string);
@@ -1302,7 +1302,7 @@ void print_packages(const xpm_list_t *packages)
 }
 
 /**
- * Helper function for comparing depends using the xpm "compare func"
+ * Helper function for comparing depends using the xlinpm "compare func"
  * signature. The function descends through the structure in the following
  * comparison order: name, modifier (e.g., '>', '='), version, description.
  * @param d1 the first depend structure
@@ -1311,8 +1311,8 @@ void print_packages(const xpm_list_t *packages)
  */
 static int depend_cmp(const void *d1, const void *d2)
 {
-	const xpm_depend_t *dep1 = d1;
-	const xpm_depend_t *dep2 = d2;
+	const xlinpm_depend_t *dep1 = d1;
+	const xlinpm_depend_t *dep2 = d2;
 	int ret;
 
 	ret = strcmp(dep1->name, dep2->name);
@@ -1341,14 +1341,14 @@ static int depend_cmp(const void *d1, const void *d2)
 	return ret;
 }
 
-static char *make_optstring(xpm_depend_t *optdep)
+static char *make_optstring(xlinpm_depend_t *optdep)
 {
-	xpm_db_t *localdb = xpm_get_localdb(config->handle);
-	char *optstring = xpm_dep_compute_string(optdep);
+	xlinpm_db_t *localdb = xlinpm_get_localdb(config->handle);
+	char *optstring = xlinpm_dep_compute_string(optdep);
 	char *status = NULL;
-	if(xpm_find_satisfier(xpm_db_get_pkgcache(localdb), optstring)) {
+	if(xlinpm_find_satisfier(xlinpm_db_get_pkgcache(localdb), optstring)) {
 		status = _(" [installed]");
-	} else if(xpm_find_satisfier(xpm_trans_get_add(config->handle), optstring)) {
+	} else if(xlinpm_find_satisfier(xlinpm_trans_get_add(config->handle), optstring)) {
 		status = _(" [pending]");
 	}
 	if(status) {
@@ -1358,44 +1358,44 @@ static char *make_optstring(xpm_depend_t *optdep)
 	return optstring;
 }
 
-void display_new_optdepends(xpm_pkg_t *oldpkg, xpm_pkg_t *newpkg)
+void display_new_optdepends(xlinpm_pkg_t *oldpkg, xlinpm_pkg_t *newpkg)
 {
-	xpm_list_t *i, *old, *new, *optdeps, *optstrings = NULL;
+	xlinpm_list_t *i, *old, *new, *optdeps, *optstrings = NULL;
 
-	old = xpm_pkg_get_optdepends(oldpkg);
-	new = xpm_pkg_get_optdepends(newpkg);
-	optdeps = xpm_list_diff(new, old, depend_cmp);
+	old = xlinpm_pkg_get_optdepends(oldpkg);
+	new = xlinpm_pkg_get_optdepends(newpkg);
+	optdeps = xlinpm_list_diff(new, old, depend_cmp);
 
 	/* turn optdepends list into a text list */
-	for(i = optdeps; i; i = xpm_list_next(i)) {
-		xpm_depend_t *optdep = i->data;
-		optstrings = xpm_list_add(optstrings, make_optstring(optdep));
+	for(i = optdeps; i; i = xlinpm_list_next(i)) {
+		xlinpm_depend_t *optdep = i->data;
+		optstrings = xlinpm_list_add(optstrings, make_optstring(optdep));
 	}
 
 	if(optstrings) {
-		printf(_("New optional dependencies for %s\n"), xpm_pkg_get_name(newpkg));
+		printf(_("New optional dependencies for %s\n"), xlinpm_pkg_get_name(newpkg));
 		unsigned short cols = getcols();
 		list_display_linebreak("   ", optstrings, cols);
 	}
 
-	xpm_list_free(optdeps);
+	xlinpm_list_free(optdeps);
 	FREELIST(optstrings);
 }
 
-void display_optdepends(xpm_pkg_t *pkg)
+void display_optdepends(xlinpm_pkg_t *pkg)
 {
-	xpm_list_t *i, *optdeps, *optstrings = NULL;
+	xlinpm_list_t *i, *optdeps, *optstrings = NULL;
 
-	optdeps = xpm_pkg_get_optdepends(pkg);
+	optdeps = xlinpm_pkg_get_optdepends(pkg);
 
 	/* turn optdepends list into a text list */
-	for(i = optdeps; i; i = xpm_list_next(i)) {
-		xpm_depend_t *optdep = i->data;
-		optstrings = xpm_list_add(optstrings, make_optstring(optdep));
+	for(i = optdeps; i; i = xlinpm_list_next(i)) {
+		xlinpm_depend_t *optdep = i->data;
+		optstrings = xlinpm_list_add(optstrings, make_optstring(optdep));
 	}
 
 	if(optstrings) {
-		printf(_("Optional dependencies for %s\n"), xpm_pkg_get_name(pkg));
+		printf(_("Optional dependencies for %s\n"), xlinpm_pkg_get_name(pkg));
 		unsigned short cols = getcols();
 		list_display_linebreak("   ", optstrings, cols);
 	}
@@ -1403,7 +1403,7 @@ void display_optdepends(xpm_pkg_t *pkg)
 	FREELIST(optstrings);
 }
 
-static void display_repo_list(const char *dbname, xpm_list_t *list,
+static void display_repo_list(const char *dbname, xlinpm_list_t *list,
 		unsigned short cols)
 {
 	const char *prefix = "  ";
@@ -1413,30 +1413,30 @@ static void display_repo_list(const char *dbname, xpm_list_t *list,
 	list_display(prefix, list, cols);
 }
 
-void select_display(const xpm_list_t *pkglist)
+void select_display(const xlinpm_list_t *pkglist)
 {
-	const xpm_list_t *i;
+	const xlinpm_list_t *i;
 	int nth = 1;
-	xpm_list_t *list = NULL;
+	xlinpm_list_t *list = NULL;
 	char *string = NULL;
 	const char *dbname = NULL;
 	unsigned short cols = getcols();
 
 	for(i = pkglist; i; i = i->next) {
-		xpm_pkg_t *pkg = i->data;
-		xpm_db_t *db = xpm_pkg_get_db(pkg);
+		xlinpm_pkg_t *pkg = i->data;
+		xlinpm_db_t *db = xlinpm_pkg_get_db(pkg);
 
 		if(!dbname) {
-			dbname = xpm_db_get_name(db);
+			dbname = xlinpm_db_get_name(db);
 		}
-		if(strcmp(xpm_db_get_name(db), dbname) != 0) {
+		if(strcmp(xlinpm_db_get_name(db), dbname) != 0) {
 			display_repo_list(dbname, list, cols);
 			FREELIST(list);
-			dbname = xpm_db_get_name(db);
+			dbname = xlinpm_db_get_name(db);
 		}
 		string = NULL;
-		pm_asprintf(&string, "%d) %s", nth, xpm_pkg_get_name(pkg));
-		list = xpm_list_add(list, string);
+		pm_asprintf(&string, "%d) %s", nth, xlinpm_pkg_get_name(pkg));
+		list = xlinpm_list_add(list, string);
 		nth++;
 	}
 	display_repo_list(dbname, list, cols);
@@ -1449,7 +1449,7 @@ static int parseindex(char *s, int *val, int min, int max)
 	int n = strtol(s, &endptr, 10);
 	if(*endptr == '\0') {
 		if(n < min || n > max) {
-			pm_printf(XPM_LOG_ERROR,
+			pm_printf(XLINPM_LOG_ERROR,
 					_("invalid value: %d is not between %d and %d\n"),
 					n, min, max);
 			return -1;
@@ -1457,7 +1457,7 @@ static int parseindex(char *s, int *val, int min, int max)
 		*val = n;
 		return 0;
 	} else {
-		pm_printf(XPM_LOG_ERROR, _("invalid number: %s\n"), s);
+		pm_printf(XLINPM_LOG_ERROR, _("invalid number: %s\n"), s);
 		return -1;
 	}
 }
@@ -1800,7 +1800,7 @@ int colon_printf(const char *fmt, ...)
 	return ret;
 }
 
-int pm_printf(xpm_loglevel_t level, const char *format, ...)
+int pm_printf(xlinpm_loglevel_t level, const char *format, ...)
 {
 	int ret;
 	va_list args;
@@ -1821,7 +1821,7 @@ int pm_asprintf(char **string, const char *format, ...)
 	/* print the message using va_arg list */
 	va_start(args, format);
 	if(vasprintf(string, format, args) == -1) {
-		pm_printf(XPM_LOG_ERROR, _("failed to allocate string\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("failed to allocate string\n"));
 		ret = -1;
 	}
 	va_end(args);
@@ -1829,7 +1829,7 @@ int pm_asprintf(char **string, const char *format, ...)
 	return ret;
 }
 
-int pm_sprintf(char **string, xpm_loglevel_t level, const char *format, ...)
+int pm_sprintf(char **string, xlinpm_loglevel_t level, const char *format, ...)
 {
 	int ret = 0;
 	va_list args;
@@ -1842,7 +1842,7 @@ int pm_sprintf(char **string, xpm_loglevel_t level, const char *format, ...)
 	return ret;
 }
 
-int pm_vasprintf(char **string, xpm_loglevel_t level, const char *format, va_list args)
+int pm_vasprintf(char **string, xlinpm_loglevel_t level, const char *format, va_list args)
 {
 	int ret = 0;
 	char *msg = NULL;
@@ -1857,18 +1857,18 @@ int pm_vasprintf(char **string, xpm_loglevel_t level, const char *format, va_lis
 
 	/* print a prefix to the message */
 	switch(level) {
-		case XPM_LOG_ERROR:
+		case XLINPM_LOG_ERROR:
 			pm_asprintf(string, "%s%s%s%s", config->colstr.err, _("error: "),
 								config->colstr.nocolor, msg);
 			break;
-		case XPM_LOG_WARNING:
+		case XLINPM_LOG_WARNING:
 			pm_asprintf(string, "%s%s%s%s", config->colstr.warn, _("warning: "),
 								config->colstr.nocolor, msg);
 			break;
-		case XPM_LOG_DEBUG:
+		case XLINPM_LOG_DEBUG:
 			pm_asprintf(string, "debug: %s", msg);
 			break;
-		case XPM_LOG_FUNCTION:
+		case XLINPM_LOG_FUNCTION:
 			pm_asprintf(string, "function: %s", msg);
 			break;
 		default:
@@ -1880,7 +1880,7 @@ int pm_vasprintf(char **string, xpm_loglevel_t level, const char *format, va_lis
 	return ret;
 }
 
-int pm_vfprintf(FILE *stream, xpm_loglevel_t level, const char *format, va_list args)
+int pm_vfprintf(FILE *stream, xlinpm_loglevel_t level, const char *format, va_list args)
 {
 	int ret = 0;
 
@@ -1891,7 +1891,7 @@ int pm_vfprintf(FILE *stream, xpm_loglevel_t level, const char *format, va_list 
 
 #if defined(XPM_DEBUG)
 	/* If debug is on, we'll timestamp the output */
-	if(config->logmask & XPM_LOG_DEBUG) {
+	if(config->logmask & XLINPM_LOG_DEBUG) {
 		time_t t;
 		struct tm *tmp;
 		char timestr[10] = {0};
@@ -1907,18 +1907,18 @@ int pm_vfprintf(FILE *stream, xpm_loglevel_t level, const char *format, va_list 
 
 	/* print a prefix to the message */
 	switch(level) {
-		case XPM_LOG_ERROR:
+		case XLINPM_LOG_ERROR:
 			fprintf(stream, "%s%s%s", config->colstr.err, _("error: "),
 					config->colstr.nocolor);
 			break;
-		case XPM_LOG_WARNING:
+		case XLINPM_LOG_WARNING:
 			fprintf(stream, "%s%s%s", config->colstr.warn, _("warning: "),
 					config->colstr.nocolor);
 			break;
-		case XPM_LOG_DEBUG:
+		case XLINPM_LOG_DEBUG:
 			fprintf(stream, "debug: ");
 			break;
-		case XPM_LOG_FUNCTION:
+		case XLINPM_LOG_FUNCTION:
 			fprintf(stream, "function: ");
 			break;
 		default:
@@ -1976,7 +1976,7 @@ char *resolve_path(const char *path, const char *option)
 	char *resolved = realpath(path, NULL);
 
 	if(resolved == NULL) {
-		pm_printf(XPM_LOG_ERROR, "'failed to resolve path '%s' passed to '%s': %s\n", path, option, strerror(errno));
+		pm_printf(XLINPM_LOG_ERROR, "'failed to resolve path '%s' passed to '%s': %s\n", path, option, strerror(errno));
 	}
 
 	return resolved;

@@ -26,7 +26,7 @@ XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
 
 source "$XPM_BUILD_LIBRARY/util/error.sh"
 source "$XPM_BUILD_LIBRARY/util/message.sh"
-source "$XPM_BUILD_LIBRARY/util/pkgbuild.sh"
+source "$XPM_BUILD_LIBRARY/util/xbuild.sh"
 
 export GIT_CONFIG_GLOBAL=/dev/null
 export GIT_CONFIG_SYSTEM=${XPM_BUILD_GIT_CONFIG:-'@sysconfdir@/xpm-build.d/gitconfig'}

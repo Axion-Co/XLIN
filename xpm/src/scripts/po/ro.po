@@ -170,8 +170,8 @@ msgid "Failed to add %s file to package."
 msgstr "Eșec la adăugarea fișierului %s la pachet."
 
 #: scripts/xpm-build.sh.in:616
-msgid "Generating .MTREE file..."
-msgstr "Se generează fișierul .MTREE..."
+msgid "Generating .XMTREE file..."
+msgstr "Se generează fișierul .XMTREE..."
 
 #: scripts/xpm-build.sh.in:622
 msgid "Compressing package..."
@@ -278,7 +278,7 @@ msgid "  -d, --nodeps     Skip all dependency checks"
 msgstr "  -d, --nodeps      Se omit toate verificările de dependențe"
 
 #: scripts/xpm-build.sh.in:892
-msgid "  -D, --dir <dir>  Change to directory <dir> before processing PKGBUILD"
+msgid "  -D, --dir <dir>  Change to directory <dir> before processing XBUILD"
 msgstr ""
 
 #: scripts/xpm-build.sh.in:893
@@ -410,8 +410,8 @@ msgstr ""
 "produse"
 
 #: scripts/xpm-build.sh.in:917
-msgid "  --printsrcinfo   Print the generated SRCINFO and exit"
-msgstr "  --printsrcinfo    Se tipărește SRCINFO generat și se termină"
+msgid "  --printsrcinfo   Print the generated XSRCINFO and exit"
+msgstr "  --printsrcinfo    Se tipărește XSRCINFO generat și se termină"
 
 #: scripts/xpm-build.sh.in:918
 #, sh-printf-format
@@ -1122,10 +1122,10 @@ msgstr ""
 
 #: scripts/repo-add.sh.in:96
 msgid ""
-"Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.pkg.tar.gz\\n"
+"Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.xpkg.tar.gz\\n"
 msgstr ""
 "Exemplu: repo-add /cale/către/repo.db.tar.gz xpm-3.0.0-1-"
-"i686.pkg.tar.gz\\n"
+"i686.xpkg.tar.gz\\n"
 
 #: scripts/repo-add.sh.in:98
 msgid "Example:  repo-remove /path/to/repo.db.tar.gz kernel26\\n"
@@ -1528,7 +1528,7 @@ msgstr "FIȘIERUL SURSĂ NU A FOST GĂSIT"
 
 #: scripts/libxpmbuild/lint_config/buildenv.sh.in:43
 #: scripts/libxpmbuild/lint_config/buildenv.sh.in:54
-#: scripts/libxpmbuild/lint_pkgbuild/options.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/options.sh.in:52
 #, sh-printf-format
 msgid "%s array contains unknown option '%s'"
 msgstr "Câmpul %s conține opțiunea necunoscută '%s'"
@@ -1550,24 +1550,24 @@ msgstr ""
 "PACKAGER ar trebui sa aibă formatul 'Nume Exemplu <email@adresă.invalid>'"
 
 #: scripts/libxpmbuild/lint_config/paths.sh.in:39
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:50
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:53
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:50
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:53
 #, sh-printf-format
 msgid "%s contains invalid characters: '%s'"
 msgstr "%s conține caractere nevalide: '%s'"
 
 #: scripts/libxpmbuild/lint_config/variable.sh.in:47
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:40
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:52
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:72
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:82
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:40
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:72
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:82
 #, sh-printf-format
 msgid "%s should be an array"
 msgstr "%s ar trebui să fie un array"
 
 #: scripts/libxpmbuild/lint_config/variable.sh.in:57
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:62
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:90
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:62
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:90
 #, sh-printf-format
 msgid "%s should not be an array"
 msgstr "%s nu ar trebui să fie un array"
@@ -1595,107 +1595,107 @@ msgstr "Fișierul din intrarea %s nu este în pachet: %s"
 msgid "Checking for packaging issues..."
 msgstr "Se verifică dacă există probleme la crearea pachetului..."
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:38
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:38
 #, sh-printf-format
 msgid "Can not use '%s' architecture with other architectures"
 msgstr "Arhitectura '%s' nu poate fi utilizată cu alte arhitecturi"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:44
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:44
 #, sh-printf-format
 msgid "%s can not contain duplicate values"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:59
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:37
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:65
-#: scripts/libxpmbuild/lint_pkgbuild/pkgrel.sh.in:35
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:59
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:37
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:65
+#: scripts/libxpmbuild/lint_xbuild/pkgrel.sh.in:35
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:36
 #, sh-printf-format
 msgid "%s is not allowed to be empty."
 msgstr "%s nu este permis să fie gol."
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:66
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:66
 #, sh-printf-format
 msgid "%s is not available for the '%s' architecture."
 msgstr "%s nu este disponibil pentru arhitectura '%s'."
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:91
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:91
 #, sh-printf-format
 msgid ""
 "Overriden %s in package_%s() contains value not in global directive: '%s'"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:43
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:65
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:43
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:65
 #, sh-printf-format
 msgid ""
 "Can not provide architecture specific variables for the '%s' architecture: %s"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:53
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:74
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:53
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:74
 #, sh-printf-format
 msgid "%s can not be architecture specific: %s"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/backup.sh.in:45
+#: scripts/libxpmbuild/lint_xbuild/backup.sh.in:45
 #, sh-printf-format
 msgid "%s entry should not contain leading slash : %s"
 msgstr "Intrarea %s nu ar trebui să conțină slash-ul din față: %s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/epoch.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/epoch.sh.in:36
 #, sh-printf-format
 msgid "%s must be an integer, not %s."
 msgstr "%s trebuie să fie un întreg, nu %s."
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:38
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:38
 #, sh-printf-format
 msgid "Conflicting %s and %s functions in %s"
 msgstr "Funcții cu conflict %s și %s în %s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:41
 #, sh-printf-format
 msgid "Missing %s function in %s"
 msgstr "Lipsește funcția %s în %s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:46
 #, sh-printf-format
 msgid "Extra %s function for split package '%s'"
 msgstr "Funcție extra %s pentru pachetul împărțit '%s'"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:51
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:51
 #, sh-printf-format
 msgid "Missing %s function for split package '%s'"
 msgstr "Lipsește funcția %s pentru pachetul împărțit '%s'"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function_variable.sh.in:46
-#: scripts/libxpmbuild/lint_pkgbuild/package_function_variable.sh.in:55
+#: scripts/libxpmbuild/lint_xbuild/package_function_variable.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/package_function_variable.sh.in:55
 #, sh-printf-format
 msgid "%s can not be set inside a package function"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:41
 #, sh-printf-format
 msgid "%s is not allowed to start with a hyphen."
 msgstr "%s nu este permis să înceapă cu cratimă."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:45
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:45
 #, sh-printf-format
 msgid "%s is not allowed to start with a dot."
 msgstr "%s nu este permis să înceapă cu un punct."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:49
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:49
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:46
 #, sh-printf-format
 msgid "%s may only contain ascii characters."
 msgstr "%s poate conține doar caractere ascii."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgrel.sh.in:40
+#: scripts/libxpmbuild/lint_xbuild/pkgrel.sh.in:40
 #, sh-printf-format
 msgid "%s must be of the form 'integer[.integer]', not %s."
 msgstr "%s poate fi doar de forma 'integer[.integer]', și nu %s."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:41
 #, sh-printf-format
 msgid ""
 "%s is not allowed to contain colons, forward slashes, hyphens or whitespace."
@@ -1703,36 +1703,36 @@ msgstr ""
 "Nu este permis ca %s să conțină două puncte, bară înainte, cratime sau "
 "spații albe."
 
-#: scripts/libxpmbuild/lint_pkgbuild/provides.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/provides.sh.in:46
 #, sh-printf-format
 msgid "%s array cannot contain comparison (< or >) operators."
 msgstr "Câmpul %s nu poate conține operatori de comparație (< sau >)."
 
-#: scripts/libxpmbuild/lint_pkgbuild/source.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/source.sh.in:36
 msgid "Sparse arrays are not allowed for source"
 msgstr "Matricile rare nu sunt permise pentru sursă"
 
-#: scripts/libxpmbuild/lint_pkgbuild/util.sh.in:34
+#: scripts/libxpmbuild/lint_xbuild/util.sh.in:34
 #, sh-printf-format
 msgid "%s file (%s) does not exist or is not a regular file."
 msgstr "Fișierul %s (%s) nu există sau nu este un fișier obișnuit."
 
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:108
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:108
 #, sh-printf-format
 msgid "%s does not allow empty values."
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:44
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:44
 #, sh-printf-format
 msgid "%s array: Entries must contain exactly one equal sign, e.g. key=value."
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:48
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:48
 #, sh-printf-format
 msgid "%s array: The key part of an entry must not be empty."
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:52
 #, sh-printf-format
 msgid "%s array: The key 'pkgtype' is reserved for xpm-build."
 msgstr ""

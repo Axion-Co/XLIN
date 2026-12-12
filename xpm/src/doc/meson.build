@@ -1,5 +1,5 @@
 manpages = [
-  { 'name': 'xpm-hooks.5' },
+  { 'name': 'xlinpm-hooks.5' },
   { 'name': 'xpm.8' },
   { 'name': 'xpm-build.8' },
   { 'name': 'xpm-build-template.1' },
@@ -8,10 +8,10 @@ manpages = [
   { 'name': 'testpkg.8' },
   { 'name': 'xpm-key.8' },
   { 'name': 'xpm-db-upgrade.8' },
-  { 'name': 'PKGBUILD.5', 'extra_depends' : [ 'PKGBUILD-example.txt' ] },
+  { 'name': 'XBUILD.5', 'extra_depends' : [ 'XBUILD-example.txt' ] },
   { 'name': 'xpm-build.conf.5' },
   { 'name': 'xpm.conf.5' },
-  { 'name': 'BUILDINFO.5' },
+  { 'name': 'XBUILDINFO.5' },
   { 'name': 'xpm-conf.8' },
 ]
 
@@ -109,7 +109,7 @@ meson.add_install_script(MESON_MAKE_SYMLINK,
                          join_paths(MANDIR, 'man8/repo-remove.8'))
 
 meson.add_install_script(MESON_MAKE_SYMLINK,
-                         'xpm-hooks.5',
+                         'xlinpm-hooks.5',
                          join_paths(MANDIR, 'man5/xpm-hooks.5'))
 
 doxygen = find_program('doxygen', required : get_option('doxygen'))

@@ -201,7 +201,7 @@ class pmtest(object):
             pkg.install_package(self.root)
         if self.db["local"].pkgs and self.dbver >= 9:
             path = os.path.join(self.root, util.PM_DBPATH, "local")
-            util.mkfile(path, "XPM_DB_VERSION", str(self.dbver))
+            util.mkfile(path, "XLINPM_DB_VERSION", str(self.dbver))
 
         # Done.
         vprint("    Taking a snapshot of the file system")

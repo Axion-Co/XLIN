@@ -470,7 +470,7 @@ msgstr "kunne ikke tilføje serveradresse til database »%s«: %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
@@ -507,8 +507,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Kunne ikke vidregive %s indtastningen til libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Kunne ikke vidregive %s indtastningen til libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -1969,8 +1969,8 @@ msgstr "Anvendelse: testpkg <pakkefil>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "kan ikke initialisere xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "kan ikke initialisere xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -1989,8 +1989,8 @@ msgstr "Pakken er ugyldig.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "fejl ved libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "fejl ved libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -1999,5 +1999,5 @@ msgstr "Pakken er gyldig.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "fejl ved frigivelse af xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "fejl ved frigivelse af xlinpm\n"

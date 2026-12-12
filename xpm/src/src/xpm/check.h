@@ -20,9 +20,9 @@
 #ifndef PM_CHECK_H
 #define PM_CHECK_H
 
-#include <xpm.h>
+#include <xlinpm.h>
 
-int check_pkg_fast(xpm_pkg_t *pkg);
-int check_pkg_full(xpm_pkg_t *pkg);
+int check_pkg_fast(xlinpm_pkg_t *pkg);
+int check_pkg_full(xlinpm_pkg_t *pkg);
 
 #endif /* PM_CHECK_H */

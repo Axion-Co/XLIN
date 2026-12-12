@@ -31,7 +31,7 @@ lint_config_functions+=('lint_ext')
 lint_ext() {
 	local i var val ret=0
 
-	for i in 'SRCEXT/.src.tar' 'PKGEXT/.pkg.tar';  do
+	for i in 'SRCEXT/.src.tar' 'PKGEXT/.xpkg.tar';  do
 		IFS='/' read -r var val < <(printf '%s\n' "$i")
 
 		if [[ ${!var} != ${val}* ]]; then

@@ -169,8 +169,8 @@ msgid "Failed to add %s file to package."
 msgstr "꾸러미에 %s 파일을 추가하는 데 실패했습니다."
 
 #: scripts/xpm-build.sh.in:616
-msgid "Generating .MTREE file..."
-msgstr ".MTREE 파일 만드는 중..."
+msgid "Generating .XMTREE file..."
+msgstr ".XMTREE 파일 만드는 중..."
 
 #: scripts/xpm-build.sh.in:622
 msgid "Compressing package..."
@@ -273,7 +273,7 @@ msgid "  -d, --nodeps     Skip all dependency checks"
 msgstr "  -d, --nodeps     모든 의존성 검사를 건너뜁니다"
 
 #: scripts/xpm-build.sh.in:892
-msgid "  -D, --dir <dir>  Change to directory <dir> before processing PKGBUILD"
+msgid "  -D, --dir <dir>  Change to directory <dir> before processing XBUILD"
 msgstr ""
 
 #: scripts/xpm-build.sh.in:893
@@ -389,8 +389,8 @@ msgid "  --packagelist    Only list package filepaths that would be produced"
 msgstr "  --packagelist    생성될 꾸러미 파일 경로만 나열합니다"
 
 #: scripts/xpm-build.sh.in:917
-msgid "  --printsrcinfo   Print the generated SRCINFO and exit"
-msgstr "  --printsrcinfo   생성된 SRCINFO를 출력하고 나갑니다"
+msgid "  --printsrcinfo   Print the generated XSRCINFO and exit"
+msgstr "  --printsrcinfo   생성된 XSRCINFO를 출력하고 나갑니다"
 
 #: scripts/xpm-build.sh.in:918
 #, sh-printf-format
@@ -1072,9 +1072,9 @@ msgstr ""
 
 #: scripts/repo-add.sh.in:96
 msgid ""
-"Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.pkg.tar.gz\\n"
+"Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.xpkg.tar.gz\\n"
 msgstr ""
-"예시:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.pkg.tar.gz\\n"
+"예시:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.xpkg.tar.gz\\n"
 
 #: scripts/repo-add.sh.in:98
 msgid "Example:  repo-remove /path/to/repo.db.tar.gz kernel26\\n"
@@ -1468,7 +1468,7 @@ msgstr "소스 파일을 찾을 수 없습니다."
 
 #: scripts/libxpmbuild/lint_config/buildenv.sh.in:43
 #: scripts/libxpmbuild/lint_config/buildenv.sh.in:54
-#: scripts/libxpmbuild/lint_pkgbuild/options.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/options.sh.in:52
 #, sh-printf-format
 msgid "%s array contains unknown option '%s'"
 msgstr "%s 배열에 알 수 없는 '%s' 옵션이 있습니다."
@@ -1489,24 +1489,24 @@ msgid "PACKAGER should have the format 'Example Name <email@address.invalid>'"
 msgstr "PACKAGER는 'Example Name <email@address.invalid>'의 형식이어야 합니다"
 
 #: scripts/libxpmbuild/lint_config/paths.sh.in:39
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:50
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:53
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:50
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:53
 #, sh-printf-format
 msgid "%s contains invalid characters: '%s'"
 msgstr "%s에 잘못된 문자가 있습니다: '%s'"
 
 #: scripts/libxpmbuild/lint_config/variable.sh.in:47
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:40
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:52
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:72
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:82
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:40
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:72
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:82
 #, sh-printf-format
 msgid "%s should be an array"
 msgstr "%s는 배열이어야 합니다"
 
 #: scripts/libxpmbuild/lint_config/variable.sh.in:57
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:62
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:90
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:62
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:90
 #, sh-printf-format
 msgid "%s should not be an array"
 msgstr "%s는 배열이면 안 됩니다"
@@ -1534,142 +1534,142 @@ msgstr "%s 항목 파일이 꾸러미에 없습니다: %s"
 msgid "Checking for packaging issues..."
 msgstr "꾸러미 문제를 검사 중..."
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:38
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:38
 #, sh-printf-format
 msgid "Can not use '%s' architecture with other architectures"
 msgstr "다른 아키텍처들과 함께 '%s' 아키텍처를 사용할 수 없습니다"
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:44
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:44
 #, sh-printf-format
 msgid "%s can not contain duplicate values"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:59
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:37
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:65
-#: scripts/libxpmbuild/lint_pkgbuild/pkgrel.sh.in:35
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:59
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:37
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:65
+#: scripts/libxpmbuild/lint_xbuild/pkgrel.sh.in:35
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:36
 #, sh-printf-format
 msgid "%s is not allowed to be empty."
 msgstr "%s는 비워져 있으면 안 됩니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:66
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:66
 #, sh-printf-format
 msgid "%s is not available for the '%s' architecture."
 msgstr "%s는 '%s' 아키텍처에서 사용할 수 없습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch.sh.in:91
+#: scripts/libxpmbuild/lint_xbuild/arch.sh.in:91
 #, sh-printf-format
 msgid ""
 "Overriden %s in package_%s() contains value not in global directive: '%s'"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:43
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:65
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:43
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:65
 #, sh-printf-format
 msgid ""
 "Can not provide architecture specific variables for the '%s' architecture: %s"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:53
-#: scripts/libxpmbuild/lint_pkgbuild/arch_specific.sh.in:74
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:53
+#: scripts/libxpmbuild/lint_xbuild/arch_specific.sh.in:74
 #, sh-printf-format
 msgid "%s can not be architecture specific: %s"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/backup.sh.in:45
+#: scripts/libxpmbuild/lint_xbuild/backup.sh.in:45
 #, sh-printf-format
 msgid "%s entry should not contain leading slash : %s"
 msgstr "%s 항목에 슬래시 문자를 앞에 붙일 수 없습니다: %s"
 
-#: scripts/libxpmbuild/lint_pkgbuild/epoch.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/epoch.sh.in:36
 #, sh-printf-format
 msgid "%s must be an integer, not %s."
 msgstr "%s는 %s가 아닌 반드시 정수여야 합니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:38
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:38
 #, sh-printf-format
 msgid "Conflicting %s and %s functions in %s"
 msgstr "%s와 %s 함수가 %s 내에서 충돌합니다"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:41
 #, sh-printf-format
 msgid "Missing %s function in %s"
 msgstr "%s 함수가 %s 안에 없습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:46
 #, sh-printf-format
 msgid "Extra %s function for split package '%s'"
 msgstr "여분의 %s 함수가 쪼개진 '%s' 꾸러미에 있습니다"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function.sh.in:51
+#: scripts/libxpmbuild/lint_xbuild/package_function.sh.in:51
 #, sh-printf-format
 msgid "Missing %s function for split package '%s'"
 msgstr "%s 함수가 쪼개진 '%s' 꾸러미에 대해 빠졌습니다"
 
-#: scripts/libxpmbuild/lint_pkgbuild/package_function_variable.sh.in:46
-#: scripts/libxpmbuild/lint_pkgbuild/package_function_variable.sh.in:55
+#: scripts/libxpmbuild/lint_xbuild/package_function_variable.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/package_function_variable.sh.in:55
 #, sh-printf-format
 msgid "%s can not be set inside a package function"
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:41
 #, sh-printf-format
 msgid "%s is not allowed to start with a hyphen."
 msgstr "%s는 하이픈으로 시작하면 안됩니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:45
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:45
 #, sh-printf-format
 msgid "%s is not allowed to start with a dot."
 msgstr "%s는 점으로 시작할 수 없습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgname.sh.in:49
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/pkgname.sh.in:49
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:46
 #, sh-printf-format
 msgid "%s may only contain ascii characters."
 msgstr "%s는 아스키 문자만 포함할 수 있습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgrel.sh.in:40
+#: scripts/libxpmbuild/lint_xbuild/pkgrel.sh.in:40
 #, sh-printf-format
 msgid "%s must be of the form 'integer[.integer]', not %s."
 msgstr "%s는 %s가 아닌 반드시 '정수[.정수]' 형식이어야 합니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/pkgver.sh.in:41
+#: scripts/libxpmbuild/lint_xbuild/pkgver.sh.in:41
 #, sh-printf-format
 msgid ""
 "%s is not allowed to contain colons, forward slashes, hyphens or whitespace."
 msgstr "%s는 콜론, 슬래시, 하이픈, 공백 문자를 포함할 수 없습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/provides.sh.in:46
+#: scripts/libxpmbuild/lint_xbuild/provides.sh.in:46
 #, sh-printf-format
 msgid "%s array cannot contain comparison (< or >) operators."
 msgstr "%s 배열에 비교 연산자(< 또는 >)를 넣을 수 없습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/source.sh.in:36
+#: scripts/libxpmbuild/lint_xbuild/source.sh.in:36
 msgid "Sparse arrays are not allowed for source"
 msgstr "source로 드문드문 모양 배열은 허용하지 않습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/util.sh.in:34
+#: scripts/libxpmbuild/lint_xbuild/util.sh.in:34
 #, sh-printf-format
 msgid "%s file (%s) does not exist or is not a regular file."
 msgstr "%s 파일 (%s)는 존재하지 않거나 보통 파일이 아닙니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/variable.sh.in:108
+#: scripts/libxpmbuild/lint_xbuild/variable.sh.in:108
 #, sh-printf-format
 msgid "%s does not allow empty values."
 msgstr "%s(에)서 빈 값을 허용하지 않습니다."
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:44
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:44
 #, sh-printf-format
 msgid "%s array: Entries must contain exactly one equal sign, e.g. key=value."
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:48
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:48
 #, sh-printf-format
 msgid "%s array: The key part of an entry must not be empty."
 msgstr ""
 
-#: scripts/libxpmbuild/lint_pkgbuild/xdata.sh.in:52
+#: scripts/libxpmbuild/lint_xbuild/xdata.sh.in:52
 #, sh-printf-format
 msgid "%s array: The key 'pkgtype' is reserved for xpm-build."
 msgstr ""

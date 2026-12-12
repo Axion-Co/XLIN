@@ -4,7 +4,7 @@ expected_exitcode=255
 # set IFS="" if you want trailing new lines, otherwise remove it
 IFS="" read -d '' expected_output <<'EOF'
 Unknown template marker 'boom'
-./xpm-build-template-tests/invalid-template-line-unknown-marker/PKGBUILD:5: # template boom; name=test
+./xpm-build-template-tests/invalid-template-line-unknown-marker/XBUILD:5: # template boom; name=test
 EOF
 
 IFS="" read -d '' expected_result <<'EOF'

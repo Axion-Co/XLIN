@@ -23,8 +23,8 @@
 #include <limits.h>
 #include <stdio.h>
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
@@ -38,25 +38,25 @@
  *
  * @return 0 on success, 1 on failure
  */
-static int change_install_reason(xpm_list_t *targets)
+static int change_install_reason(xlinpm_list_t *targets)
 {
-	xpm_list_t *i;
-	xpm_db_t *db_local;
+	xlinpm_list_t *i;
+	xlinpm_db_t *db_local;
 	int ret = 0;
 
-	xpm_pkgreason_t reason;
+	xlinpm_pkgreason_t reason;
 
 	if(targets == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
 		return 1;
 	}
 
-	if(config->flags & XPM_TRANS_FLAG_ALLDEPS) { /* --asdeps */
-		reason = XPM_PKG_REASON_DEPEND;
-	} else if(config->flags & XPM_TRANS_FLAG_ALLEXPLICIT) { /* --asexplicit */
-		reason = XPM_PKG_REASON_EXPLICIT;
+	if(config->flags & XLINPM_TRANS_FLAG_ALLDEPS) { /* --asdeps */
+		reason = XLINPM_PKG_REASON_DEPEND;
+	} else if(config->flags & XLINPM_TRANS_FLAG_ALLEXPLICIT) { /* --asexplicit */
+		reason = XLINPM_PKG_REASON_EXPLICIT;
 	} else {
-		pm_printf(XPM_LOG_ERROR, _("no install reason specified (use -h for help)\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("no install reason specified (use -h for help)\n"));
 		return 1;
 	}
 
@@ -65,17 +65,17 @@ static int change_install_reason(xpm_list_t *targets)
 		return 1;
 	}
 
-	db_local = xpm_get_localdb(config->handle);
-	for(i = targets; i; i = xpm_list_next(i)) {
+	db_local = xlinpm_get_localdb(config->handle);
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		char *pkgname = i->data;
-		xpm_pkg_t *pkg = xpm_db_get_pkg(db_local, pkgname);
-		if(!pkg || xpm_pkg_set_reason(pkg, reason)) {
-			pm_printf(XPM_LOG_ERROR, _("could not set install reason for package %s (%s)\n"),
-							pkgname, xpm_strerror(xpm_errno(config->handle)));
+		xlinpm_pkg_t *pkg = xlinpm_db_get_pkg(db_local, pkgname);
+		if(!pkg || xlinpm_pkg_set_reason(pkg, reason)) {
+			pm_printf(XLINPM_LOG_ERROR, _("could not set install reason for package %s (%s)\n"),
+							pkgname, xlinpm_strerror(xlinpm_errno(config->handle)));
 			ret = 1;
 		} else {
 			if(!config->quiet) {
-				if(reason == XPM_PKG_REASON_DEPEND) {
+				if(reason == XLINPM_PKG_REASON_DEPEND) {
 					printf(_("%s: install reason has been set to 'installed as dependency'\n"), pkgname);
 				} else {
 					printf(_("%s: install reason has been set to 'explicitly installed'\n"), pkgname);
@@ -91,22 +91,22 @@ static int change_install_reason(xpm_list_t *targets)
 	return ret;
 }
 
-static int check_db_missing_deps(xpm_list_t *pkglist)
+static int check_db_missing_deps(xlinpm_list_t *pkglist)
 {
-	xpm_list_t *data, *i;
+	xlinpm_list_t *data, *i;
 	int ret = 0;
 	/* check dependencies */
-	data = xpm_checkdeps(config->handle, NULL, NULL, pkglist, 0);
-	for(i = data; i; i = xpm_list_next(i)) {
-		xpm_depmissing_t *miss = i->data;
-		char *depstring = xpm_dep_compute_string(miss->depend);
-		pm_printf(XPM_LOG_ERROR, "missing '%s' dependency for '%s'\n",
+	data = xlinpm_checkdeps(config->handle, NULL, NULL, pkglist, 0);
+	for(i = data; i; i = xlinpm_list_next(i)) {
+		xlinpm_depmissing_t *miss = i->data;
+		char *depstring = xlinpm_dep_compute_string(miss->depend);
+		pm_printf(XLINPM_LOG_ERROR, "missing '%s' dependency for '%s'\n",
 				depstring, miss->target);
 		free(depstring);
 		ret = 1;
 	}
-	xpm_list_free_inner(data, (xpm_list_fn_free)xpm_depmissing_free);
-	xpm_list_free(data);
+	xlinpm_list_free_inner(data, (xlinpm_list_fn_free)xlinpm_depmissing_free);
+	xlinpm_list_free(data);
 	return ret;
 }
 
@@ -118,28 +118,28 @@ static int check_db_local_files(void)
 	int ret = 0;
 	DIR *dbdir;
 
-	dbpath = xpm_option_get_dbpath(config->handle);
+	dbpath = xlinpm_option_get_dbpath(config->handle);
 	snprintf(path, PATH_MAX, "%slocal", dbpath);
 	if(!(dbdir = opendir(path))) {
-		pm_printf(XPM_LOG_ERROR, "could not open local database directory %s: %s\n",
+		pm_printf(XLINPM_LOG_ERROR, "could not open local database directory %s: %s\n",
 				path, strerror(errno));
 		return 1;
 	}
 
 	while((ent = readdir(dbdir)) != NULL) {
 		if(strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0
-				|| strcmp(ent->d_name, "XPM_DB_VERSION") == 0) {
+				|| strcmp(ent->d_name, "XLINPM_DB_VERSION") == 0) {
 			continue;
 		}
 		/* check for expected db files in local database */
 		snprintf(path, PATH_MAX, "%slocal/%s/desc", dbpath, ent->d_name);
 		if(access(path, F_OK)) {
-			pm_printf(XPM_LOG_ERROR, "'%s': description file is missing\n", ent->d_name);
+			pm_printf(XLINPM_LOG_ERROR, "'%s': description file is missing\n", ent->d_name);
 			ret = 1;
 		}
 		snprintf(path, PATH_MAX, "%slocal/%s/files", dbpath, ent->d_name);
 		if(access(path, F_OK)) {
-			pm_printf(XPM_LOG_ERROR, "'%s': file list is missing\n", ent->d_name);
+			pm_printf(XLINPM_LOG_ERROR, "'%s': file list is missing\n", ent->d_name);
 			ret = 1;
 		}
 	}
@@ -148,26 +148,26 @@ static int check_db_local_files(void)
 	return ret;
 }
 
-static int check_db_local_package_conflicts(xpm_list_t *pkglist)
+static int check_db_local_package_conflicts(xlinpm_list_t *pkglist)
 {
-	xpm_list_t *data, *i;
+	xlinpm_list_t *data, *i;
 	int ret = 0;
 	/* check conflicts */
-	data = xpm_checkconflicts(config->handle, pkglist);
+	data = xlinpm_checkconflicts(config->handle, pkglist);
 	for(i = data; i; i = i->next) {
-		xpm_conflict_t *conflict = i->data;
-		pm_printf(XPM_LOG_ERROR, "'%s' conflicts with '%s'\n",
-				xpm_pkg_get_name(conflict->package1), xpm_pkg_get_name(conflict->package2));
+		xlinpm_conflict_t *conflict = i->data;
+		pm_printf(XLINPM_LOG_ERROR, "'%s' conflicts with '%s'\n",
+				xlinpm_pkg_get_name(conflict->package1), xlinpm_pkg_get_name(conflict->package2));
 		ret = 1;
 	}
-	xpm_list_free_inner(data, (xpm_list_fn_free)xpm_conflict_free);
-	xpm_list_free(data);
+	xlinpm_list_free_inner(data, (xlinpm_list_fn_free)xlinpm_conflict_free);
+	xlinpm_list_free(data);
 	return ret;
 }
 
 struct fileitem {
-	xpm_file_t *file;
-	xpm_pkg_t *pkg;
+	xlinpm_file_t *file;
+	xlinpm_pkg_t *pkg;
 };
 
 static int fileitem_cmp(const void *p1, const void *p2)
@@ -177,9 +177,9 @@ static int fileitem_cmp(const void *p1, const void *p2)
 	return strcmp(fi1->file->name, fi2->file->name);
 }
 
-static int check_db_local_filelist_conflicts(xpm_list_t *pkglist)
+static int check_db_local_filelist_conflicts(xlinpm_list_t *pkglist)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	int ret = 0;
 	size_t list_size = 4096;
 	size_t offset = 0, j;
@@ -189,10 +189,10 @@ static int check_db_local_filelist_conflicts(xpm_list_t *pkglist)
 	all_files = malloc(list_size * sizeof(struct fileitem));
 
 	for(i = pkglist; i; i = i->next) {
-		xpm_pkg_t *pkg = i->data;
-		xpm_filelist_t *filelist = xpm_pkg_get_files(pkg);
+		xlinpm_pkg_t *pkg = i->data;
+		xlinpm_filelist_t *filelist = xlinpm_pkg_get_files(pkg);
 		for(j = 0; j < filelist->count; j++) {
-			xpm_file_t *file = filelist->files + j;
+			xlinpm_file_t *file = filelist->files + j;
 			/* only add files, not directories, to our big list */
 			if(file->name[strlen(file->name) - 1] == '/') {
 				continue;
@@ -224,9 +224,9 @@ static int check_db_local_filelist_conflicts(xpm_list_t *pkglist)
 	for(j = 0; j < offset; j++) {
 		struct fileitem *fileitem = all_files + j;
 		if(prev_fileitem && fileitem_cmp(prev_fileitem, fileitem) == 0) {
-			pm_printf(XPM_LOG_ERROR, "file owned by '%s' and '%s': '%s'\n",
-					xpm_pkg_get_name(prev_fileitem->pkg),
-					xpm_pkg_get_name(fileitem->pkg),
+			pm_printf(XLINPM_LOG_ERROR, "file owned by '%s' and '%s': '%s'\n",
+					xlinpm_pkg_get_name(prev_fileitem->pkg),
+					xlinpm_pkg_get_name(fileitem->pkg),
 					fileitem->file->name);
 			ret = 1;
 		}
@@ -244,16 +244,16 @@ static int check_db_local_filelist_conflicts(xpm_list_t *pkglist)
  */
 static int check_db_local(void) {
 	int ret = 0;
-	xpm_db_t *db = NULL;
-	xpm_list_t *pkglist;
+	xlinpm_db_t *db = NULL;
+	xlinpm_list_t *pkglist;
 
 	ret = check_db_local_files();
 	if(ret) {
 		return ret;
 	}
 
-	db = xpm_get_localdb(config->handle);
-	pkglist = xpm_db_get_pkgcache(db);
+	db = xlinpm_get_localdb(config->handle);
+	pkglist = xlinpm_db_get_pkgcache(db);
 	ret += check_db_missing_deps(pkglist);
 	ret += check_db_local_package_conflicts(pkglist);
 	ret += check_db_local_filelist_conflicts(pkglist);
@@ -268,20 +268,20 @@ static int check_db_local(void) {
  */
 static int check_db_sync(void) {
 	int ret = 0;
-	xpm_list_t *i, *dblist, *pkglist, *syncpkglist = NULL;
+	xlinpm_list_t *i, *dblist, *pkglist, *syncpkglist = NULL;
 
-	dblist = xpm_get_syncdbs(config->handle);
-	for(i = dblist; i; i = xpm_list_next(i)) {
-		pkglist = xpm_db_get_pkgcache(i->data);
-		syncpkglist = xpm_list_join(syncpkglist, xpm_list_copy(pkglist));
+	dblist = xlinpm_get_syncdbs(config->handle);
+	for(i = dblist; i; i = xlinpm_list_next(i)) {
+		pkglist = xlinpm_db_get_pkgcache(i->data);
+		syncpkglist = xlinpm_list_join(syncpkglist, xlinpm_list_copy(pkglist));
 	}
 	ret = check_db_missing_deps(syncpkglist);
 
-	xpm_list_free(syncpkglist);
+	xlinpm_list_free(syncpkglist);
 	return ret;
 }
 
-int xpm_database(xpm_list_t *targets)
+int xpm_database(xlinpm_list_t *targets)
 {
 	int ret = 0;
 
@@ -297,7 +297,7 @@ int xpm_database(xpm_list_t *targets)
 		}
 	}
 
-	if(config->flags & (XPM_TRANS_FLAG_ALLDEPS | XPM_TRANS_FLAG_ALLEXPLICIT)) {
+	if(config->flags & (XLINPM_TRANS_FLAG_ALLDEPS | XLINPM_TRANS_FLAG_ALLEXPLICIT)) {
 		ret = change_install_reason(targets);
 	}
 

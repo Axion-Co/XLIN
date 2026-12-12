@@ -93,7 +93,7 @@ packages to remove can be specified on the command line.\n")"
 See %s(8) for more details and descriptions of the available options.\n")" $cmd
 	printf "\n"
 	if [[ $cmd == "repo-add" ]] ; then
-		printf -- "$(gettext "Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.pkg.tar.gz\n")"
+		printf -- "$(gettext "Example:  repo-add /path/to/repo.db.tar.gz xpm-3.0.0-1-i686.xpkg.tar.gz\n")"
 	elif [[ $cmd == "repo-remove" ]] ; then
 		printf -- "$(gettext "Example:  repo-remove /path/to/repo.db.tar.gz kernel26\n")"
 	fi
@@ -234,7 +234,7 @@ db_write_entry() {
 			makedepend) _makedepends+=("$makedepend") ;;
 			checkdepend) _checkdepends+=("$checkdepend") ;;
 		esac
-	done< <(bsdtar -xOqf "$pkgfile" .PKGINFO)
+	done< <(bsdtar -xOqf "$pkgfile" .XPKGINFO)
 
 	# ensure $pkgname and $pkgver variables were found
 	if [[ -z $pkgname || -z $pkgver ]]; then
@@ -477,7 +477,7 @@ add() {
 	fi
 
 	pkgfile=$1
-	if ! bsdtar -tqf "$pkgfile" .PKGINFO >/dev/null; then
+	if ! bsdtar -tqf "$pkgfile" .XPKGINFO >/dev/null; then
 		error "$(gettext "'%s' is not a package file, skipping")" "$pkgfile"
 		return 1
 	fi

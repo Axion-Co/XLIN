@@ -4,7 +4,7 @@
 # Project related configuration options
 #---------------------------------------------------------------------------
 DOXYFILE_ENCODING      = UTF-8
-PROJECT_NAME           = libxpm
+PROJECT_NAME           = libxlinpm
 PROJECT_NUMBER         =
 PROJECT_BRIEF          = "Xlin Package Manager Library"
 PROJECT_LOGO           =
@@ -119,16 +119,16 @@ WARN_LOGFILE           =
 #---------------------------------------------------------------------------
 # Configuration options related to the input files
 #---------------------------------------------------------------------------
-INPUT                  = @INPUT_DIRECTORY@/../lib/libxpm/xpm.h \
-                         @INPUT_DIRECTORY@/../lib/libxpm/xpm_list.h
+INPUT                  = @INPUT_DIRECTORY@/../lib/libxlinpm/xlinpm.h \
+                         @INPUT_DIRECTORY@/../lib/libxlinpm/xlinpm_list.h
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          =
 RECURSIVE              = NO
 EXCLUDE                =
 EXCLUDE_SYMLINKS       = NO
 EXCLUDE_PATTERNS       =
-EXCLUDE_SYMBOLS        = _xpm_* \
-                         __xpm_*
+EXCLUDE_SYMBOLS        = _xlinpm_* \
+                         __xlinpm_*
 EXAMPLE_PATH           =
 EXAMPLE_PATTERNS       = *
 EXAMPLE_RECURSIVE      = NO

@@ -88,7 +88,7 @@ class pmdb(object):
         if self.read_dircache is None:
             self.read_dircache = os.listdir(self.dbdir)
         for entry in self.read_dircache:
-            if entry == "XPM_DB_VERSION":
+            if entry == "XLINPM_DB_VERSION":
                 continue
             [pkgname, pkgver, pkgrel] = entry.rsplit("-", 2)
             if pkgname == name:
@@ -244,7 +244,7 @@ class pmdb(object):
             tar = tarfile.open(self.dbfile, "w:gz")
             for pkg, entry in pkg_entries:
                 # TODO: the addition of the directory is currently a
-                # requirement for successful reading of a DB by libxpm
+                # requirement for successful reading of a DB by libxlinpm
                 info = tarfile.TarInfo(pkg.fullname())
                 info.type = tarfile.DIRTYPE
                 tar.addfile(info)

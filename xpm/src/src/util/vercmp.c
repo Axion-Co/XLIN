@@ -23,9 +23,9 @@
 #include <stdio.h> /* printf */
 #include <string.h>
 
-/* forward declaration, comes from version.o in libxpm source that is linked
+/* forward declaration, comes from version.o in libxlinpm source that is linked
  * in directly so we don't have any library deps */
-int xpm_pkg_vercmp(const char *a, const char *b);
+int xlinpm_pkg_vercmp(const char *a, const char *b);
 
 static void usage(void)
 {
@@ -57,7 +57,7 @@ int main(int argc, char *argv[])
 		return EXIT_FAILURE;
 	}
 
-	ret = xpm_pkg_vercmp(argv[1], argv[2]);
+	ret = xlinpm_pkg_vercmp(argv[1], argv[2]);
 	printf("%d\n", ret);
 	return EXIT_SUCCESS;
 }

@@ -24,7 +24,7 @@ LIBXPMBUILD_INTEGRITY_VERIFY_SIGNATURE_SH=1
 XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
 
 source "$XPM_BUILD_LIBRARY/util/message.sh"
-source "$XPM_BUILD_LIBRARY/util/pkgbuild.sh"
+source "$XPM_BUILD_LIBRARY/util/xbuild.sh"
 
 # Filter the contents of a GnuPG statusfile to only contain understood terms to narrow the file's scope and circumvent
 # the use of terms (e.g. NOTATION_DATA) that may contain unescaped binary data

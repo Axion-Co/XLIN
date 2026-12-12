@@ -23,7 +23,7 @@ option) with a master server through the use of package databases. Prior to
 this, packages would have to be installed manually using the '\--add' and
 '\--upgrade' operations.
 
-Version 3.0 was the switch to a two-part xpm -- a back-end named libxpm
+Version 3.0 was the switch to a two-part xpm -- a back-end named libxlinpm
 (library for Xlin Package Management) and the familiar xpm front-end.
 Speed in many cases was improved, along with dependency and conflict resolution
 being able to handle a much wider variety of cases. The switch to a
@@ -49,10 +49,10 @@ process.
 There are several man pages available for the programs, utilities, and
 configuration files dealing with xpm.
 
-* linkman:xpm-hooks[5]
-* linkman:BUILDINFO[5]
-* linkman:PKGBUILD[5]
-* linkman:libxpm[3]
+* linkman:xlinpm-hooks[5]
+* linkman:XBUILDINFO[5]
+* linkman:XBUILD[5]
+* linkman:libxlinpm[3]
 * linkman:xpm-build[8]
 * linkman:xpm-build-template[1]
 * linkman:xpm-build.conf[5]

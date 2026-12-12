@@ -26,8 +26,8 @@
 #include <unistd.h>
 #include <errno.h>
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
@@ -80,15 +80,15 @@ static int search_path(char **filename, struct stat *bufptr)
 	return -1;
 }
 
-static void print_query_fileowner(const char *filename, xpm_pkg_t *info)
+static void print_query_fileowner(const char *filename, xlinpm_pkg_t *info)
 {
 	if(!config->quiet) {
 		const colstr_t *colstr = &config->colstr;
 		printf(_("%s is owned by %s%s %s%s%s\n"), filename, colstr->title,
-				xpm_pkg_get_name(info), colstr->version, xpm_pkg_get_version(info),
+				xlinpm_pkg_get_name(info), colstr->version, xlinpm_pkg_get_version(info),
 				colstr->nocolor);
 	} else {
-		printf("%s\n", xpm_pkg_get_name(info));
+		printf("%s\n", xlinpm_pkg_get_name(info));
 	}
 }
 
@@ -135,29 +135,29 @@ cleanup:
 	return (success ? resolved_path : NULL);
 }
 
-static int query_fileowner(xpm_list_t *targets)
+static int query_fileowner(xlinpm_list_t *targets)
 {
 	int ret = 0;
-	const char *root = xpm_option_get_root(config->handle);
+	const char *root = xlinpm_option_get_root(config->handle);
 	size_t rootlen = strlen(root);
-	xpm_list_t *t;
-	xpm_db_t *db_local;
-	xpm_list_t *packages;
+	xlinpm_list_t *t;
+	xlinpm_db_t *db_local;
+	xlinpm_list_t *packages;
 
 	/* This code is here for safety only */
 	if(targets == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("no file was specified for --owns\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("no file was specified for --owns\n"));
 		return 1;
 	}
 
-	db_local = xpm_get_localdb(config->handle);
-	packages = xpm_db_get_pkgcache(db_local);
+	db_local = xlinpm_get_localdb(config->handle);
+	packages = xlinpm_db_get_pkgcache(db_local);
 
-	for(t = targets; t; t = xpm_list_next(t)) {
+	for(t = targets; t; t = xlinpm_list_next(t)) {
 		char *filename = NULL;
 		char rpath[PATH_MAX], *rel_path;
 		struct stat buf;
-		xpm_list_t *i;
+		xlinpm_list_t *i;
 		size_t len;
 		unsigned int found = 0;
 		int is_dir = 0, is_missing = 0;
@@ -167,7 +167,7 @@ static int query_fileowner(xpm_list_t *targets)
 		}
 
 		if(strcmp(filename, "") == 0) {
-			pm_printf(XPM_LOG_ERROR, _("empty string passed to file owner query\n"));
+			pm_printf(XLINPM_LOG_ERROR, _("empty string passed to file owner query\n"));
 			goto targcleanup;
 		}
 
@@ -194,7 +194,7 @@ static int query_fileowner(xpm_list_t *targets)
 
 		if(strncmp(rpath, root, rootlen) != 0) {
 			/* file is outside root, we know nothing can own it */
-			pm_printf(XPM_LOG_ERROR, _("No package owns %s\n"), filename);
+			pm_printf(XLINPM_LOG_ERROR, _("No package owns %s\n"), filename);
 			goto targcleanup;
 		}
 
@@ -203,20 +203,20 @@ static int query_fileowner(xpm_list_t *targets)
 		if((is_missing && is_dir) || (!is_missing && (is_dir = S_ISDIR(buf.st_mode)))) {
 			size_t rlen = strlen(rpath);
 			if(rlen + 2 >= PATH_MAX) {
-					pm_printf(XPM_LOG_ERROR, _("path too long: %s/\n"), rpath);
+					pm_printf(XLINPM_LOG_ERROR, _("path too long: %s/\n"), rpath);
 					goto targcleanup;
 			}
 			strcat(rpath + rlen, "/");
 		}
 
-		for(i = packages; i && (!found || is_dir); i = xpm_list_next(i)) {
-			if(xpm_filelist_contains(xpm_pkg_get_files(i->data), rel_path)) {
+		for(i = packages; i && (!found || is_dir); i = xlinpm_list_next(i)) {
+			if(xlinpm_filelist_contains(xlinpm_pkg_get_files(i->data), rel_path)) {
 				print_query_fileowner(rpath, i->data);
 				found = 1;
 			}
 		}
 		if(!found) {
-			pm_printf(XPM_LOG_ERROR, _("No package owns %s\n"), filename);
+			pm_printf(XLINPM_LOG_ERROR, _("No package owns %s\n"), filename);
 		}
 
 targcleanup:
@@ -230,13 +230,13 @@ targcleanup:
 }
 
 /* search the local database for a matching package */
-static int query_search(xpm_list_t *targets)
+static int query_search(xlinpm_list_t *targets)
 {
-	xpm_db_t *db_local = xpm_get_localdb(config->handle);
+	xlinpm_db_t *db_local = xlinpm_get_localdb(config->handle);
 	int ret = dump_pkg_search(db_local, targets, 0);
 	if(ret == -1) {
-		xpm_errno_t err = xpm_errno(config->handle);
-		pm_printf(XPM_LOG_ERROR, "search failed: %s\n", xpm_strerror(err));
+		xlinpm_errno_t err = xlinpm_errno(config->handle);
+		pm_printf(XLINPM_LOG_ERROR, "search failed: %s\n", xlinpm_strerror(err));
 		return 1;
 	}
 
@@ -244,26 +244,26 @@ static int query_search(xpm_list_t *targets)
 
 }
 
-static unsigned short pkg_get_locality(xpm_pkg_t *pkg)
+static unsigned short pkg_get_locality(xlinpm_pkg_t *pkg)
 {
-	const char *pkgname = xpm_pkg_get_name(pkg);
-	xpm_list_t *j;
-	xpm_list_t *sync_dbs = xpm_get_syncdbs(config->handle);
+	const char *pkgname = xlinpm_pkg_get_name(pkg);
+	xlinpm_list_t *j;
+	xlinpm_list_t *sync_dbs = xlinpm_get_syncdbs(config->handle);
 
-	for(j = sync_dbs; j; j = xpm_list_next(j)) {
-		if(xpm_db_get_pkg(j->data, pkgname)) {
+	for(j = sync_dbs; j; j = xlinpm_list_next(j)) {
+		if(xlinpm_db_get_pkg(j->data, pkgname)) {
 			return PKG_LOCALITY_NATIVE;
 		}
 	}
 	return PKG_LOCALITY_FOREIGN;
 }
 
-static int is_unrequired(xpm_pkg_t *pkg, unsigned short level)
+static int is_unrequired(xlinpm_pkg_t *pkg, unsigned short level)
 {
-	xpm_list_t *requiredby = xpm_pkg_compute_requiredby(pkg);
+	xlinpm_list_t *requiredby = xlinpm_pkg_compute_requiredby(pkg);
 	if(requiredby == NULL) {
 		if(level == 1) {
-			requiredby = xpm_pkg_compute_optionalfor(pkg);
+			requiredby = xlinpm_pkg_compute_optionalfor(pkg);
 		}
 		if(requiredby == NULL) {
 			return 1;
@@ -273,16 +273,16 @@ static int is_unrequired(xpm_pkg_t *pkg, unsigned short level)
 	return 0;
 }
 
-static int filter(xpm_pkg_t *pkg)
+static int filter(xlinpm_pkg_t *pkg)
 {
 	/* check if this package was explicitly installed */
 	if(config->op_q_explicit &&
-			xpm_pkg_get_reason(pkg) != XPM_PKG_REASON_EXPLICIT) {
+			xlinpm_pkg_get_reason(pkg) != XLINPM_PKG_REASON_EXPLICIT) {
 		return 0;
 	}
 	/* check if this package was installed as a dependency */
 	if(config->op_q_deps &&
-			xpm_pkg_get_reason(pkg) != XPM_PKG_REASON_DEPEND) {
+			xlinpm_pkg_get_reason(pkg) != XLINPM_PKG_REASON_DEPEND) {
 		return 0;
 	}
 	/* check if this pkg is or isn't in a sync DB */
@@ -294,14 +294,14 @@ static int filter(xpm_pkg_t *pkg)
 		return 0;
 	}
 	/* check if this pkg is outdated */
-	if(config->op_q_upgrade && (xpm_sync_get_new_version(pkg,
-					xpm_get_syncdbs(config->handle)) == NULL)) {
+	if(config->op_q_upgrade && (xlinpm_sync_get_new_version(pkg,
+					xlinpm_get_syncdbs(config->handle)) == NULL)) {
 		return 0;
 	}
 	return 1;
 }
 
-static int display(xpm_pkg_t *pkg)
+static int display(xlinpm_pkg_t *pkg)
 {
 	int ret = 0;
 
@@ -325,70 +325,70 @@ static int display(xpm_pkg_t *pkg)
 			&& !config->op_q_changelog && !config->op_q_check) {
 		if(!config->quiet) {
 			const colstr_t *colstr = &config->colstr;
-			printf("%s%s %s%s%s", colstr->title, xpm_pkg_get_name(pkg),
-					colstr->version, xpm_pkg_get_version(pkg), colstr->nocolor);
+			printf("%s%s %s%s%s", colstr->title, xlinpm_pkg_get_name(pkg),
+					colstr->version, xlinpm_pkg_get_version(pkg), colstr->nocolor);
 
 			if(config->op_q_upgrade) {
 				int usage;
-				xpm_pkg_t *newpkg = xpm_sync_get_new_version(pkg, xpm_get_syncdbs(config->handle));
-				xpm_db_t *db = xpm_pkg_get_db(newpkg);
-				xpm_db_get_usage(db, &usage);
+				xlinpm_pkg_t *newpkg = xlinpm_sync_get_new_version(pkg, xlinpm_get_syncdbs(config->handle));
+				xlinpm_db_t *db = xlinpm_pkg_get_db(newpkg);
+				xlinpm_db_get_usage(db, &usage);
 				
-				printf(" -> %s%s%s", colstr->version, xpm_pkg_get_version(newpkg), colstr->nocolor);
+				printf(" -> %s%s%s", colstr->version, xlinpm_pkg_get_version(newpkg), colstr->nocolor);
 
-				if(xpm_pkg_should_ignore(config->handle, pkg) || !(usage & XPM_DB_USAGE_UPGRADE)) {
+				if(xlinpm_pkg_should_ignore(config->handle, pkg) || !(usage & XLINPM_DB_USAGE_UPGRADE)) {
 					printf(" %s", _("[ignored]"));
 				}
 			}
 
 			printf("\n");
 		} else {
-			printf("%s\n", xpm_pkg_get_name(pkg));
+			printf("%s\n", xlinpm_pkg_get_name(pkg));
 		}
 	}
 	return ret;
 }
 
-static int query_group(xpm_list_t *targets)
+static int query_group(xlinpm_list_t *targets)
 {
-	xpm_list_t *i, *j;
+	xlinpm_list_t *i, *j;
 	const char *grpname = NULL;
 	int ret = 0;
-	xpm_db_t *db_local = xpm_get_localdb(config->handle);
+	xlinpm_db_t *db_local = xlinpm_get_localdb(config->handle);
 
 	if(targets == NULL) {
-		for(j = xpm_db_get_groupcache(db_local); j; j = xpm_list_next(j)) {
-			xpm_group_t *grp = j->data;
-			const xpm_list_t *p;
+		for(j = xlinpm_db_get_groupcache(db_local); j; j = xlinpm_list_next(j)) {
+			xlinpm_group_t *grp = j->data;
+			const xlinpm_list_t *p;
 
-			for(p = grp->packages; p; p = xpm_list_next(p)) {
-				xpm_pkg_t *pkg = p->data;
+			for(p = grp->packages; p; p = xlinpm_list_next(p)) {
+				xlinpm_pkg_t *pkg = p->data;
 				if(!filter(pkg)) {
 					continue;
 				}
-				printf("%s %s\n", grp->name, xpm_pkg_get_name(pkg));
+				printf("%s %s\n", grp->name, xlinpm_pkg_get_name(pkg));
 			}
 		}
 	} else {
-		for(i = targets; i; i = xpm_list_next(i)) {
-			xpm_group_t *grp;
+		for(i = targets; i; i = xlinpm_list_next(i)) {
+			xlinpm_group_t *grp;
 			grpname = i->data;
-			grp = xpm_db_get_group(db_local, grpname);
+			grp = xlinpm_db_get_group(db_local, grpname);
 			if(grp) {
-				const xpm_list_t *p;
-				for(p = grp->packages; p; p = xpm_list_next(p)) {
+				const xlinpm_list_t *p;
+				for(p = grp->packages; p; p = xlinpm_list_next(p)) {
 					if(!filter(p->data)) {
 						continue;
 					}
 					if(!config->quiet) {
 						printf("%s %s\n", grpname,
-								xpm_pkg_get_name(p->data));
+								xlinpm_pkg_get_name(p->data));
 					} else {
-						printf("%s\n", xpm_pkg_get_name(p->data));
+						printf("%s\n", xlinpm_pkg_get_name(p->data));
 					}
 				}
 			} else {
-				pm_printf(XPM_LOG_ERROR, _("group '%s' was not found\n"), grpname);
+				pm_printf(XLINPM_LOG_ERROR, _("group '%s' was not found\n"), grpname);
 				ret++;
 			}
 		}
@@ -396,13 +396,13 @@ static int query_group(xpm_list_t *targets)
 	return ret;
 }
 
-int xpm_query(xpm_list_t *targets)
+int xpm_query(xlinpm_list_t *targets)
 {
 	int ret = 0;
 	int match = 0;
-	xpm_list_t *i;
-	xpm_pkg_t *pkg = NULL;
-	xpm_db_t *db_local;
+	xlinpm_list_t *i;
+	xlinpm_pkg_t *pkg = NULL;
+	xlinpm_db_t *db_local;
 
 	/* First: operations that do not require targets */
 
@@ -424,18 +424,18 @@ int xpm_query(xpm_list_t *targets)
 		}
 	}
 
-	db_local = xpm_get_localdb(config->handle);
+	db_local = xlinpm_get_localdb(config->handle);
 
 	/* operations on all packages in the local DB
 	 * valid: no-op (plain -Q), list, info, check
 	 * invalid: isfile, owns */
 	if(targets == NULL) {
 		if(config->op_q_isfile || config->op_q_owns) {
-			pm_printf(XPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
+			pm_printf(XLINPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
 			return 1;
 		}
 
-		for(i = xpm_db_get_pkgcache(db_local); i; i = xpm_list_next(i)) {
+		for(i = xlinpm_db_get_pkgcache(db_local); i; i = xlinpm_list_next(i)) {
 			pkg = i->data;
 			if(filter(pkg)) {
 				int value = display(pkg);
@@ -461,16 +461,16 @@ int xpm_query(xpm_list_t *targets)
 
 	/* operations on named packages in the local DB
 	 * valid: no-op (plain -Q), list, info, check */
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		const char *strname = i->data;
 
 		if(config->op_q_isfile) {
-			xpm_pkg_load(config->handle, strname, 1, 0, &pkg);
+			xlinpm_pkg_load(config->handle, strname, 1, 0, &pkg);
 
 			if(pkg == NULL) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("could not load package '%s': %s\n"), strname,
-						xpm_strerror(xpm_errno(config->handle)));
+						xlinpm_strerror(xlinpm_errno(config->handle)));
 			}
 		} else {
 			/* strip leading part of "local/pkgname" */
@@ -478,16 +478,16 @@ int xpm_query(xpm_list_t *targets)
 				strname += strlen(LOCAL_PREFIX);
 			}
 
-			pkg = xpm_db_get_pkg(db_local, strname);
+			pkg = xlinpm_db_get_pkg(db_local, strname);
 			if(pkg == NULL) {
-				pkg = xpm_find_satisfier(xpm_db_get_pkgcache(db_local), strname);
+				pkg = xlinpm_find_satisfier(xlinpm_db_get_pkgcache(db_local), strname);
 			}
 
 			if(pkg == NULL) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("package '%s' was not found\n"), strname);
 				if(!config->op_q_isfile && access(strname, R_OK) == 0) {
-					pm_printf(XPM_LOG_WARNING,
+					pm_printf(XLINPM_LOG_WARNING,
 							_("'%s' is a file, you might want to use %s.\n"),
 							strname, "-p/--file");
 				}
@@ -508,7 +508,7 @@ int xpm_query(xpm_list_t *targets)
 		}
 
 		if(config->op_q_isfile) {
-			xpm_pkg_free(pkg);
+			xlinpm_pkg_free(pkg);
 			pkg = NULL;
 		}
 	}

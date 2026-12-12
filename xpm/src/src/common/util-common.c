@@ -103,7 +103,7 @@ char *mdirname(const char *path)
 
 /** lstat wrapper that treats /path/dirsymlink/ the same as /path/dirsymlink.
  * Linux lstat follows POSIX semantics and still performs a dereference on
- * the first, and for uses of lstat in libxpm this is not what we want.
+ * the first, and for uses of lstat in libxlinpm this is not what we want.
  * @param path path to file to lstat
  * @param buf structure to fill with stat information
  * @return the return code from lstat

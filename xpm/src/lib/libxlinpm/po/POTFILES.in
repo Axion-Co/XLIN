@@ -1,0 +1,37 @@
+# List of source files with translatable strings
+# If a file is commented out, it is because it shouldn't have any
+# translatable strings
+
+lib/libxlinpm/add.c
+lib/libxlinpm/xlinpm.c
+#lib/libxlinpm/xlinpm_list.c
+lib/libxlinpm/backup.c
+#lib/libaplm/base64.c
+lib/libxlinpm/be_local.c
+lib/libxlinpm/be_package.c
+lib/libxlinpm/be_sync.c
+lib/libxlinpm/conflict.c
+lib/libxlinpm/db.c
+lib/libxlinpm/deps.c
+lib/libxlinpm/diskspace.c
+lib/libxlinpm/dload.c
+lib/libxlinpm/error.c
+lib/libxlinpm/filelist.c
+lib/libxlinpm/graph.c
+lib/libxlinpm/group.c
+lib/libxlinpm/handle.c
+lib/libxlinpm/hook.c
+lib/libxlinpm/log.c
+lib/libxlinpm/package.c
+lib/libxlinpm/pkghash.c
+#lib/libxlinpm/rawstr.c
+lib/libxlinpm/remove.c
+lib/libxlinpm/sandbox.c
+lib/libxlinpm/sandbox_fs.c
+lib/libxlinpm/sandbox_syscalls.c
+lib/libxlinpm/signing.c
+lib/libxlinpm/sync.c
+lib/libxlinpm/trans.c
+lib/libxlinpm/util.c
+#lib/libxlinpm/util-common.c
+#lib/libxlinpm/version.c

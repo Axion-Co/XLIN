@@ -24,7 +24,7 @@ LIBXPMBUILD_LINT_CONFIG_PATHS_SH=1
 XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
 
 source "$XPM_BUILD_LIBRARY/util/message.sh"
-source "$XPM_BUILD_LIBRARY/util/pkgbuild.sh"
+source "$XPM_BUILD_LIBRARY/util/xbuild.sh"
 
 lint_config_functions+=('lint_paths')
 

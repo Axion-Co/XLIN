@@ -6,9 +6,9 @@
 Usage: rename.py PRISTINE_DIR OUT_DIR
 
 Rules (see xpm/CHANGES.md):
-  pacman -> xpm, makepkg -> xpm-build (xpm_build in identifiers), libalpm/alpm -> libxpm/xpm.
+  pacman -> xpm, makepkg -> xpm-build (xpm_build in identifiers), libalpm/alpm -> libxlinpm/xlinpm,
+  PKGBUILD/.PKGINFO/.BUILDINFO/.SRCINFO/.MTREE/.pkg.tar -> XBUILD/.XPKGINFO/.XBUILDINFO/.XSRCINFO/.XMTREE/.xpkg.tar.
 Kept unchanged: licence and copyright notices, authorship files, the upstream NEWS history.
-Package file formats (PKGBUILD, .PKGINFO, .pkg.tar) are NOT renamed yet (open point in the ADR).
 """
 import os, re, shutil, sys
 
@@ -54,9 +54,14 @@ def rename_text(t):
     t = re.sub(r"MAKEPKG", "XPM_BUILD", t)
     t = re.sub(r"Makepkg", "Xpm-build", t)
     t = re.sub(r"makepkg", lambda m: ident_sub(m, "makepkg", "xpm-build", "xpm_build"), t)
-    # libalpm / alpm
-    t = t.replace("libalpm", "libxpm").replace("LIBALPM", "LIBXPM")
-    t = t.replace("ALPM", "XPM").replace("Alpm", "Xpm").replace("alpm", "xpm")
+    # package formats (ADR-0001 rename map)
+    t = t.replace("PKGBUILD", "XBUILD").replace("pkgbuild", "xbuild")
+    t = t.replace("SRCINFO", "XSRCINFO").replace("PKGINFO", "XPKGINFO").replace("BUILDINFO", "XBUILDINFO")
+    t = t.replace(".MTREE", ".XMTREE").replace(".pkg.tar", ".xpkg.tar")
+    t = t.replace('.pkg"', '.xpkg"').replace("dbext or .pkg", "dbext or .xpkg")
+    # libalpm / alpm -> libxlinpm / xlinpm (not libxpm: that name belongs to the X11 libXpm)
+    t = t.replace("libalpm", "libxlinpm").replace("LIBALPM", "LIBXLINPM")
+    t = t.replace("ALPM", "XLINPM").replace("Alpm", "Xlinpm").replace("alpm", "xlinpm")
     # pacman
     t = t.replace("PACMAN", "XPM").replace("Pacman", "Xpm").replace("pacman", "xpm")
     for a, b in TEXT:
@@ -71,6 +76,13 @@ ART = [
 ]
 
 def special(rp, text):
+    if rp == "lib/libalpm/dload.c":
+        # hard-coded length of "alpmtmp.XXXXXX" (14); the renamed template "xlinpmtmp.XXXXXX" is 16
+        a = "len = strlen(localpath) + 14 + 1;"
+        assert a in text
+        text = text.replace(a, "len = strlen(localpath) + 16 + 1;")
+    if rp.endswith("tests/upgrade-download-pkg-and-sig-with-filename.py"):
+        text = re.sub(r"\.pkg\b", ".xpkg", text)
     if rp == "src/pacman/pacman.c":
         for a, b in ART:
             assert a in text, a

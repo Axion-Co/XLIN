@@ -24,7 +24,7 @@ LIBXPMBUILD_UTIL_COMPRESS_SH=1
 XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
 
 source "$XPM_BUILD_LIBRARY/util/message.sh"
-source "$XPM_BUILD_LIBRARY/util/pkgbuild.sh"
+source "$XPM_BUILD_LIBRARY/util/xbuild.sh"
 
 
 # Wrapper around many stream compression formats, for use in the middle of a

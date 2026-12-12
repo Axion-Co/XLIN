@@ -476,11 +476,11 @@ msgstr ""
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"non foi posíbel iniciar a biblioteca xpm:\n"
+"non foi posíbel iniciar a biblioteca xlinpm:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -517,8 +517,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Non foi posíbel pasarlle a entrada %s a libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Non foi posíbel pasarlle a entrada %s a libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2025,8 +2025,8 @@ msgstr "Uso: testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "non é posíbel iniciar xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "non é posíbel iniciar xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2045,8 +2045,8 @@ msgstr "O paquete non é válido.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "erro de libxpm: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "erro de libxlinpm: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2055,5 +2055,5 @@ msgstr "O paquete é válido.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "erro ceibando xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "erro ceibando xlinpm\n"

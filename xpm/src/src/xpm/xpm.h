@@ -20,24 +20,24 @@
 #ifndef PM_XPM_H
 #define PM_XPM_H
 
-#include <xpm_list.h>
+#include <xlinpm_list.h>
 
 #define XPM_CALLER_PREFIX "XPM"
 
 /* database.c */
-int xpm_database(xpm_list_t *targets);
+int xpm_database(xlinpm_list_t *targets);
 /* deptest.c */
-int xpm_deptest(xpm_list_t *targets);
+int xpm_deptest(xlinpm_list_t *targets);
 /* files.c */
-int xpm_files(xpm_list_t *files);
+int xpm_files(xlinpm_list_t *files);
 /* query.c */
-int xpm_query(xpm_list_t *targets);
+int xpm_query(xlinpm_list_t *targets);
 /* remove.c */
-int xpm_remove(xpm_list_t *targets);
+int xpm_remove(xlinpm_list_t *targets);
 /* sync.c */
-int xpm_sync(xpm_list_t *targets);
+int xpm_sync(xlinpm_list_t *targets);
 int sync_prepare_execute(void);
 /* upgrade.c */
-int xpm_upgrade(xpm_list_t *targets);
+int xpm_upgrade(xlinpm_list_t *targets);
 
 #endif /* PM_XPM_H */

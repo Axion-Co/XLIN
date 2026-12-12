@@ -465,11 +465,11 @@ msgstr "无法添加服务器 URL 到数据库 '%s'：%s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"初始化 xpm 库时失败：\n"
+"初始化 xlinpm 库时失败：\n"
 "（root: %s，dbpath: %s）\n"
 "%s\n"
 
@@ -505,8 +505,8 @@ msgstr "设置 DownloadUser '%s' 时发生问题（用户不存在）\n"
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "传递 %s 条目至 libxpm 失败"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "传递 %s 条目至 libxlinpm 失败"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -1931,8 +1931,8 @@ msgstr "用法：testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "无法初始化 xpm：%s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "无法初始化 xlinpm：%s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -1951,8 +1951,8 @@ msgstr "软件包无效。\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "libxpm 报错：%s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "libxlinpm 报错：%s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -1961,5 +1961,5 @@ msgstr "软件包有效。\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "释放 xpm 时报错\n"
+msgid "error releasing xlinpm\n"
+msgstr "释放 xlinpm 时报错\n"

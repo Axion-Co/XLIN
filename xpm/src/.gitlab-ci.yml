@@ -54,7 +54,7 @@ arch-clang:
 #  extends: .arch-test
 #  script:
 #    - xpm -Syu --needed --noconfirm valgrind
-#    - xpm -U --noconfirm https://geo.mirror.pkgbuild.com/core-debug/os/x86_64/glibc-debug-$(xpm -S --print-format %v glibc)-x86_64.pkg.tar.zst
+#    - xpm -U --noconfirm https://geo.mirror.xbuild.com/core-debug/os/x86_64/glibc-debug-$(xpm -S --print-format %v glibc)-x86_64.xpkg.tar.zst
 #    - meson setup build
 #    - ninja -C build
 #    - PACTEST_VALGRIND=1 fakechroot meson test -C build

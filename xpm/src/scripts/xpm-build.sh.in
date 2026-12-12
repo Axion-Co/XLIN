@@ -80,7 +80,7 @@ SPLITPKG=0
 SOURCEONLY=0
 VERIFYSOURCE=0
 
-XPM_BUILD_LINT_PKGBUILD=${XPM_BUILD_LINT_PKGBUILD:-1}
+XPM_BUILD_LINT_XBUILD=${XPM_BUILD_LINT_XBUILD:-1}
 
 XPM_OPTS=()
 
@@ -186,7 +186,7 @@ enter_fakeroot() {
 }
 
 # Automatically update pkgver variable if a pkgver() function is provided
-# Re-sources the PKGBUILD afterwards to allow for other variables that use $pkgver
+# Re-sources the XBUILD afterwards to allow for other variables that use $pkgver
 update_pkgver() {
 	msg "$(gettext "Starting %s()...")" "pkgver"
 	newpkgver=$(run_function_safe pkgver)
@@ -195,7 +195,7 @@ update_pkgver() {
 	fi
 	if ! check_pkgver "$newpkgver"; then
 		error "$(gettext "pkgver() generated an invalid version: %s")" "$newpkgver"
-		exit $E_PKGBUILD_ERROR
+		exit $E_XBUILD_ERROR
 	fi
 
 	if [[ -n $newpkgver && $newpkgver != "$pkgver" ]]; then
@@ -206,7 +206,7 @@ update_pkgver() {
 			if ! printf '%s\n' "${buildfile[@]}" > "$BUILDFILE"; then
 				error "$(gettext "Failed to update %s from %s to %s")" \
 						"pkgver" "$pkgver" "$newpkgver"
-				exit $E_PKGBUILD_ERROR
+				exit $E_XBUILD_ERROR
 			fi
 			source_safe "$BUILDFILE"
 			local fullver=$(get_full_version)
@@ -476,7 +476,7 @@ write_kv_pair() {
 	for val in "$@"; do
 		if [[ $val = *$'\n'* ]]; then
 			error "$(gettext "Invalid value for %s: %s")" "$key" "$val"
-			exit $E_PKGBUILD_ERROR
+			exit $E_XBUILD_ERROR
 		fi
 		printf "%s = %s\n" "$key" "$val"
 	done
@@ -535,7 +535,7 @@ write_buildinfo() {
 
 	local sum="$(sha256sum "${BUILDFILE}")"
 	sum=${sum%% *}
-	write_kv_pair "pkgbuild_sha256sum" $sum
+	write_kv_pair "xbuild_sha256sum" $sum
 
 	write_kv_pair "packager" "${PACKAGER}"
 	write_kv_pair "builddate" "${SOURCE_DATE_EPOCH}"
@@ -583,10 +583,10 @@ create_package() {
 	msg "$(gettext "Creating package \"%s\"...")" "$pkgname"
 
 	pkgarch=$(get_pkg_arch)
-	msg2 "$(gettext "Generating %s file...")" ".PKGINFO"
-	write_pkginfo > .PKGINFO
-	msg2 "$(gettext "Generating %s file...")" ".BUILDINFO"
-	write_buildinfo > .BUILDINFO
+	msg2 "$(gettext "Generating %s file...")" ".XPKGINFO"
+	write_pkginfo > .XPKGINFO
+	msg2 "$(gettext "Generating %s file...")" ".XBUILDINFO"
+	write_buildinfo > .XBUILDINFO
 
 	# check for changelog/install files
 	for i in 'changelog/.CHANGELOG' 'install/.INSTALL'; do
@@ -613,11 +613,11 @@ create_package() {
 	# ensure all elements of the package have the same mtime
 	find . -exec touch -h -d @$SOURCE_DATE_EPOCH {} +
 
-	msg2 "$(gettext "Generating .MTREE file...")"
+	msg2 "$(gettext "Generating .XMTREE file...")"
 	list_package_files | LANG=C bsdtar -cnf - --format=mtree \
 		--options='!all,use-set,type,uid,gid,mode,time,size,sha256,link' \
-		--null --files-from - --exclude .MTREE | gzip -c -f -n > .MTREE
-	touch -d @$SOURCE_DATE_EPOCH .MTREE
+		--null --files-from - --exclude .XMTREE | gzip -c -f -n > .XMTREE
+	touch -d @$SOURCE_DATE_EPOCH .XMTREE
 
 	msg2 "$(gettext "Compressing package...")"
 	# TODO: Maybe this can be set globally for robustness
@@ -673,8 +673,8 @@ create_srcpackage() {
 	msg2 "$(gettext "Adding %s...")" "$BUILDSCRIPT"
 	ln -s "${BUILDFILE}" "${srclinks}/${pkgbase}/${BUILDSCRIPT}"
 
-	msg2 "$(gettext "Generating %s file...")" .SRCINFO
-	write_srcinfo > "$srclinks/$pkgbase"/.SRCINFO
+	msg2 "$(gettext "Generating %s file...")" .XSRCINFO
+	write_srcinfo > "$srclinks/$pkgbase"/.XSRCINFO
 
 	local file all_sources
 
@@ -831,7 +831,7 @@ check_build_status() {
 
 backup_package_variables() {
 	local var
-	for var in ${pkgbuild_schema_package_overrides[@]}; do
+	for var in ${xbuild_schema_package_overrides[@]}; do
 		local indirect="${var}_backup"
 		eval "${indirect}=(\"\${$var[@]}\")"
 	done
@@ -839,7 +839,7 @@ backup_package_variables() {
 
 restore_package_variables() {
 	local var
-	for var in ${pkgbuild_schema_package_overrides[@]}; do
+	for var in ${xbuild_schema_package_overrides[@]}; do
 		local indirect="${var}_backup"
 		if [[ -n ${!indirect} ]]; then
 			eval "${var}=(\"\${$indirect[@]}\")"
@@ -889,7 +889,7 @@ usage() {
 	printf -- "$(gettext "  -c, --clean      Clean up work files after build")\n"
 	printf -- "$(gettext "  -C, --cleanbuild Remove %s dir before building the package")\n" "\$srcdir/"
 	printf -- "$(gettext "  -d, --nodeps     Skip all dependency checks")\n"
-	printf -- "$(gettext "  -D, --dir <dir>  Change to directory <dir> before processing PKGBUILD")\n"
+	printf -- "$(gettext "  -D, --dir <dir>  Change to directory <dir> before processing XBUILD")\n"
 	printf -- "$(gettext "  -e, --noextract  Do not extract source files (use existing %s dir)")\n" "\$srcdir/"
 	printf -- "$(gettext "  -f, --force      Overwrite existing package")\n"
 	printf -- "$(gettext "  -g, --geninteg   Generate integrity checks for source files")\n"
@@ -914,7 +914,7 @@ usage() {
 	printf -- "$(gettext "  --noprepare      Do not run the %s function in the %s")\n" "prepare()" "$BUILDSCRIPT"
 	printf -- "$(gettext "  --nosign         Do not create a signature for the package")\n"
 	printf -- "$(gettext "  --packagelist    Only list package filepaths that would be produced")\n"
-	printf -- "$(gettext "  --printsrcinfo   Print the generated SRCINFO and exit")\n"
+	printf -- "$(gettext "  --printsrcinfo   Print the generated XSRCINFO and exit")\n"
 	printf -- "$(gettext "  --sign           Sign the resulting package with %s")\n" "gpg"
 	printf -- "$(gettext "  --skipchecksums  Do not verify checksums of the source files")\n"
 	printf -- "$(gettext "  --skipinteg      Do not perform any verification checks on source files")\n"
@@ -1008,7 +1008,7 @@ while true; do
 		-o|--nobuild)     BUILDPKG=0 NOBUILD=1 ;;
 		-p)               shift; BUILDFILE=$1 ;;
 		--packagelist)    BUILDPKG=0 PACKAGELIST=1;;
-		--printsrcinfo)   BUILDPKG=0 PRINTSRCINFO=1 IGNOREARCH=1;;
+		--printsrcinfo)   BUILDPKG=0 PRINTXSRCINFO=1 IGNOREARCH=1;;
 		-r|--rmdeps)      RMDEPS=1 ;;
 		-R|--repackage)   REPKG=1 ;;
 		--sign)           SIGNPKG='y' ;;
@@ -1127,7 +1127,7 @@ else
 	fi
 fi
 
-unset pkgname "${pkgbuild_schema_strings[@]}" "${pkgbuild_schema_arrays[@]}"
+unset pkgname "${xbuild_schema_strings[@]}" "${xbuild_schema_arrays[@]}"
 unset "${known_hash_algos[@]/%/sums}"
 unset -f pkgver verify prepare build check package "${!package_@}"
 unset "${!makedepends_@}" "${!depends_@}" "${!source_@}" "${!checkdepends_@}"
@@ -1138,17 +1138,17 @@ unset "${!sha256sums_@}" "${!sha384sums_@}" "${!sha512sums_@}" "${!b2sums_@}"
 BUILDFILE=${BUILDFILE:-$BUILDSCRIPT}
 if [[ ! -f $BUILDFILE ]]; then
 	error "$(gettext "%s does not exist.")" "$BUILDFILE"
-	exit $E_PKGBUILD_ERROR
+	exit $E_XBUILD_ERROR
 
 else
 	if [[ $(<"$BUILDFILE") = *$'\r'* ]]; then
 		error "$(gettext "%s contains %s characters and cannot be sourced.")" "$BUILDFILE" "CRLF"
-		exit $E_PKGBUILD_ERROR
+		exit $E_XBUILD_ERROR
 	fi
 
 	if [[ ! $BUILDFILE -ef $PWD/${BUILDFILE##*/} ]]; then
 		error "$(gettext "%s must be in the current working directory.")" "$BUILDFILE"
-		exit $E_PKGBUILD_ERROR
+		exit $E_XBUILD_ERROR
 	fi
 
 	if [[ ${BUILDFILE:0:1} != "/" ]]; then
@@ -1159,12 +1159,12 @@ fi
 
 pkgbase=${pkgbase:-${pkgname[0]}}
 
-# check the PKGBUILD for some basic requirements
-if (( XPM_BUILD_LINT_PKGBUILD != 0 )); then
-	lint_pkgbuild || exit $E_PKGBUILD_ERROR
+# check the XBUILD for some basic requirements
+if (( XPM_BUILD_LINT_XBUILD != 0 )); then
+	lint_xbuild || exit $E_XBUILD_ERROR
 fi
 
-if (( !SOURCEONLY && !PRINTSRCINFO )); then
+if (( !SOURCEONLY && !PRINTXSRCINFO )); then
 	merge_arch_attrs
 fi
 
@@ -1199,7 +1199,7 @@ if (( ${#pkgname[@]} > 1 )) || have_function package_${pkgname}; then
 	SPLITPKG=1
 fi
 
-# test for available PKGBUILD functions
+# test for available XBUILD functions
 if have_function verify; then
 	# "Hide" verify() function if not going to be run
 	if [[ $RUN_VERIFY != "n" ]] && (( ! SKIPCHECKSUMS && ! SKIPPGPCHECK )); then
@@ -1230,7 +1230,7 @@ if (( PACKAGELIST )); then
 	exit $E_OK
 fi
 
-if (( PRINTSRCINFO )); then
+if (( PRINTXSRCINFO )); then
 	write_srcinfo_content
 	exit $E_OK
 fi
@@ -1262,7 +1262,7 @@ if (( INFAKEROOT )); then
 	exit $E_OK
 fi
 
-# check we have the software required to process the PKGBUILD
+# check we have the software required to process the XBUILD
 check_software || exit $E_MISSING_XPM_BUILD_DEPS
 
 # check if gpg signature is to be created and if signing key is valid

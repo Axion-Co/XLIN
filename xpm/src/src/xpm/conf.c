@@ -98,7 +98,7 @@ config_t *config_new(void)
 {
 	config_t *newconfig = calloc(1, sizeof(config_t));
 	if(!newconfig) {
-		pm_printf(XPM_LOG_ERROR,
+		pm_printf(XLINPM_LOG_ERROR,
 				_n("malloc failure: could not allocate %zu byte\n",
 				   "malloc failure: could not allocate %zu bytes\n", sizeof(config_t)),
 				sizeof(config_t));
@@ -106,12 +106,12 @@ config_t *config_new(void)
 	}
 	/* defaults which may get overridden later */
 	newconfig->op = PM_OP_MAIN;
-	newconfig->logmask = XPM_LOG_ERROR | XPM_LOG_WARNING;
+	newconfig->logmask = XLINPM_LOG_ERROR | XLINPM_LOG_WARNING;
 	newconfig->configfile = strdup(CONFFILE);
-	if(xpm_capabilities() & XPM_CAPABILITY_SIGNATURES) {
-		newconfig->siglevel = XPM_SIG_PACKAGE | XPM_SIG_DATABASE;
-		newconfig->localfilesiglevel = XPM_SIG_USE_DEFAULT;
-		newconfig->remotefilesiglevel = XPM_SIG_USE_DEFAULT;
+	if(xlinpm_capabilities() & XLINPM_CAPABILITY_SIGNATURES) {
+		newconfig->siglevel = XLINPM_SIG_PACKAGE | XLINPM_SIG_DATABASE;
+		newconfig->localfilesiglevel = XLINPM_SIG_USE_DEFAULT;
+		newconfig->remotefilesiglevel = XLINPM_SIG_USE_DEFAULT;
 	}
 
 	/* by default use 1 download stream */
@@ -136,11 +136,11 @@ int config_free(config_t *oldconfig)
 		return -1;
 	}
 
-	xpm_list_free(oldconfig->explicit_adds);
-	xpm_list_free(oldconfig->explicit_removes);
+	xlinpm_list_free(oldconfig->explicit_adds);
+	xlinpm_list_free(oldconfig->explicit_removes);
 
-	xpm_list_free_inner(config->repos, (xpm_list_fn_free) config_repo_free);
-	xpm_list_free(config->repos);
+	xlinpm_list_free_inner(config->repos, (xlinpm_list_fn_free) config_repo_free);
+	xlinpm_list_free(config->repos);
 
 	FREELIST(oldconfig->holdpkg);
 	FREELIST(oldconfig->ignorepkg);
@@ -245,9 +245,9 @@ static int systemvp(const char *file, char *const argv[])
 		sigprocmask(SIG_SETMASK, &oldblock, NULL);
 
 		if (config->sandboxuser) {
-			ret = xpm_sandbox_setup_child(config->handle, config->sandboxuser, NULL, false);
+			ret = xlinpm_sandbox_setup_child(config->handle, config->sandboxuser, NULL, false);
 			if (ret != 0) {
-				pm_printf(XPM_LOG_ERROR, _("switching to sandbox user '%s' failed!\n"), config->sandboxuser);
+				pm_printf(XLINPM_LOG_ERROR, _("switching to sandbox user '%s' failed!\n"), config->sandboxuser);
 				_Exit(ret);
 			}
 		}
@@ -321,7 +321,7 @@ static int download_with_xfercommand(void *ctx, const char *url,
 
 	if((argv = calloc(config->xfercommand_argc + 1, sizeof(char*))) == NULL) {
 		size_t bytes = (config->xfercommand_argc + 1) * sizeof(char*);
-		pm_printf(XPM_LOG_ERROR,
+		pm_printf(XLINPM_LOG_ERROR,
 				_n("malloc failure: could not allocate %zu byte\n",
 				   "malloc failure: could not allocate %zu bytes\n",
 					 bytes),
@@ -345,31 +345,31 @@ static int download_with_xfercommand(void *ctx, const char *url,
 		cwdfd = open(".", O_RDONLY);
 	} while(cwdfd == -1 && errno == EINTR);
 	if(cwdfd < 0) {
-		pm_printf(XPM_LOG_ERROR, _("could not get current working directory\n"));
+		pm_printf(XLINPM_LOG_ERROR, _("could not get current working directory\n"));
 	}
 
 	/* cwd to the download directory */
 	if(chdir(localpath)) {
-		pm_printf(XPM_LOG_WARNING, _("could not chdir to download directory %s\n"), localpath);
+		pm_printf(XLINPM_LOG_WARNING, _("could not chdir to download directory %s\n"), localpath);
 		ret = -1;
 		goto cleanup;
 	}
 
-	if(config->logmask & XPM_LOG_DEBUG) {
+	if(config->logmask & XLINPM_LOG_DEBUG) {
 		char *cmd = arg_to_string(config->xfercommand_argc, (char**)argv);
 		if(cmd) {
-			pm_printf(XPM_LOG_DEBUG, "running command: %s\n", cmd);
+			pm_printf(XLINPM_LOG_DEBUG, "running command: %s\n", cmd);
 			free(cmd);
 		}
 	}
 	retval = systemvp(argv[0], (char**)argv);
 
 	if(retval == -1) {
-		pm_printf(XPM_LOG_WARNING, _("running XferCommand: fork failed!\n"));
+		pm_printf(XLINPM_LOG_WARNING, _("running XferCommand: fork failed!\n"));
 		ret = -1;
 	} else if(retval != 0) {
 		/* download failed */
-		pm_printf(XPM_LOG_DEBUG, "XferCommand command returned non-zero status "
+		pm_printf(XLINPM_LOG_DEBUG, "XferCommand command returned non-zero status "
 				"code (%d)\n", retval);
 		ret = -1;
 	} else {
@@ -377,7 +377,7 @@ static int download_with_xfercommand(void *ctx, const char *url,
 		ret = 0;
 		if(usepart) {
 			if(rename(tempfile, destfile)) {
-				pm_printf(XPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
+				pm_printf(XLINPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
 						tempfile, destfile, strerror(errno));
 				ret = -1;
 			}
@@ -388,7 +388,7 @@ cleanup:
 	/* restore the old cwd if we have it */
 	if(cwdfd >= 0) {
 		if(fchdir(cwdfd) != 0) {
-			pm_printf(XPM_LOG_ERROR, _("could not restore working directory (%s)\n"),
+			pm_printf(XLINPM_LOG_ERROR, _("could not restore working directory (%s)\n"),
 					strerror(errno));
 		}
 		close(cwdfd);
@@ -417,8 +417,8 @@ int config_add_architecture(char *arch)
 		arch = newarch;
 	}
 
-	pm_printf(XPM_LOG_DEBUG, "config: arch: %s\n", arch);
-	config->architectures = xpm_list_add(config->architectures, arch);
+	pm_printf(XLINPM_LOG_DEBUG, "config: arch: %s\n", arch);
+	config->architectures = xlinpm_list_add(config->architectures, arch);
 	return 0;
 }
 
@@ -457,18 +457,18 @@ static int parse_number(char *value, long *result) {
  * @param linenum current line number in file
  * @return 0 on success, 1 on any parsing error
  */
-static int process_siglevel(xpm_list_t *values, int *storage,
+static int process_siglevel(xlinpm_list_t *values, int *storage,
 		int *storage_mask, const char *file, int linenum)
 {
 	int level = *storage, mask = *storage_mask;
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	int ret = 0;
 
 #define SLSET(sl) do { level |= (sl); mask |= (sl); } while(0)
 #define SLUNSET(sl) do { level &= ~(sl); mask |= (sl); } while(0)
 
 	/* Collapse the option names into a single bitmasked value */
-	for(i = values; i; i = xpm_list_next(i)) {
+	for(i = values; i; i = xlinpm_list_next(i)) {
 		const char *original = i->data, *value;
 		int package = 0, database = 0;
 
@@ -489,57 +489,57 @@ static int process_siglevel(xpm_list_t *values, int *storage,
 		/* now parse out and store actual flag if it is valid */
 		if(strcmp(value, "Never") == 0) {
 			if(package) {
-				SLUNSET(XPM_SIG_PACKAGE);
+				SLUNSET(XLINPM_SIG_PACKAGE);
 			}
 			if(database) {
-				SLUNSET(XPM_SIG_DATABASE);
+				SLUNSET(XLINPM_SIG_DATABASE);
 			}
 		} else if(strcmp(value, "Optional") == 0) {
 			if(package) {
-				SLSET(XPM_SIG_PACKAGE | XPM_SIG_PACKAGE_OPTIONAL);
+				SLSET(XLINPM_SIG_PACKAGE | XLINPM_SIG_PACKAGE_OPTIONAL);
 			}
 			if(database) {
-				SLSET(XPM_SIG_DATABASE | XPM_SIG_DATABASE_OPTIONAL);
+				SLSET(XLINPM_SIG_DATABASE | XLINPM_SIG_DATABASE_OPTIONAL);
 			}
 		} else if(strcmp(value, "Required") == 0) {
 			if(package) {
-				SLSET(XPM_SIG_PACKAGE);
-				SLUNSET(XPM_SIG_PACKAGE_OPTIONAL);
+				SLSET(XLINPM_SIG_PACKAGE);
+				SLUNSET(XLINPM_SIG_PACKAGE_OPTIONAL);
 			}
 			if(database) {
-				SLSET(XPM_SIG_DATABASE);
-				SLUNSET(XPM_SIG_DATABASE_OPTIONAL);
+				SLSET(XLINPM_SIG_DATABASE);
+				SLUNSET(XLINPM_SIG_DATABASE_OPTIONAL);
 			}
 		} else if(strcmp(value, "TrustedOnly") == 0) {
 			if(package) {
-				SLUNSET(XPM_SIG_PACKAGE_MARGINAL_OK | XPM_SIG_PACKAGE_UNKNOWN_OK);
+				SLUNSET(XLINPM_SIG_PACKAGE_MARGINAL_OK | XLINPM_SIG_PACKAGE_UNKNOWN_OK);
 			}
 			if(database) {
-				SLUNSET(XPM_SIG_DATABASE_MARGINAL_OK | XPM_SIG_DATABASE_UNKNOWN_OK);
+				SLUNSET(XLINPM_SIG_DATABASE_MARGINAL_OK | XLINPM_SIG_DATABASE_UNKNOWN_OK);
 			}
 		} else if(strcmp(value, "TrustAll") == 0) {
 			if(package) {
-				SLSET(XPM_SIG_PACKAGE_MARGINAL_OK | XPM_SIG_PACKAGE_UNKNOWN_OK);
+				SLSET(XLINPM_SIG_PACKAGE_MARGINAL_OK | XLINPM_SIG_PACKAGE_UNKNOWN_OK);
 			}
 			if(database) {
-				SLSET(XPM_SIG_DATABASE_MARGINAL_OK | XPM_SIG_DATABASE_UNKNOWN_OK);
+				SLSET(XLINPM_SIG_DATABASE_MARGINAL_OK | XLINPM_SIG_DATABASE_UNKNOWN_OK);
 			}
 		} else {
-			pm_printf(XPM_LOG_ERROR,
+			pm_printf(XLINPM_LOG_ERROR,
 					_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 					file, linenum, "SigLevel", original);
 			ret = 1;
 		}
-		level &= ~XPM_SIG_USE_DEFAULT;
+		level &= ~XLINPM_SIG_USE_DEFAULT;
 	}
 
 #undef SLSET
 #undef SLUNSET
 
 	/* ensure we have sig checking ability and are actually turning it on */
-	if(!(xpm_capabilities() & XPM_CAPABILITY_SIGNATURES) &&
-			level & (XPM_SIG_PACKAGE | XPM_SIG_DATABASE)) {
-		pm_printf(XPM_LOG_ERROR,
+	if(!(xlinpm_capabilities() & XLINPM_CAPABILITY_SIGNATURES) &&
+			level & (XLINPM_SIG_PACKAGE | XLINPM_SIG_DATABASE)) {
+		pm_printf(XLINPM_LOG_ERROR,
 				_("config file %s, line %d: '%s' option invalid, no signature support\n"),
 				file, linenum, "SigLevel");
 		ret = 1;
@@ -563,18 +563,18 @@ static int merge_siglevel(int base, int over, int mask)
 	return mask ? (over & mask) | (base & ~mask) : over;
 }
 
-static int process_cleanmethods(xpm_list_t *values,
+static int process_cleanmethods(xlinpm_list_t *values,
 		const char *file, int linenum)
 {
-	xpm_list_t *i;
-	for(i = values; i; i = xpm_list_next(i)) {
+	xlinpm_list_t *i;
+	for(i = values; i; i = xlinpm_list_next(i)) {
 		const char *value = i->data;
 		if(strcmp(value, "KeepInstalled") == 0) {
 			config->cleanmethod |= PM_CLEAN_KEEPINST;
 		} else if(strcmp(value, "KeepCurrent") == 0) {
 			config->cleanmethod |= PM_CLEAN_KEEPCUR;
 		} else {
-			pm_printf(XPM_LOG_ERROR,
+			pm_printf(XLINPM_LOG_ERROR,
 					_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 					file, linenum, "CleanMethod", value);
 			return 1;
@@ -583,7 +583,7 @@ static int process_cleanmethods(xpm_list_t *values,
 	return 0;
 }
 
-/** Add repeating options such as NoExtract, NoUpgrade, etc to libxpm
+/** Add repeating options such as NoExtract, NoUpgrade, etc to libxlinpm
  * settings. Refactored out of the parseconfig code since all of them did
  * the exact same thing and duplicated code.
  * @param ptr a pointer to the start of the multiple options
@@ -591,14 +591,14 @@ static int process_cleanmethods(xpm_list_t *values,
  * @param list the list to add the option to
  */
 static void setrepeatingoption(char *ptr, const char *option,
-		xpm_list_t **list)
+		xlinpm_list_t **list)
 {
 	char *val, *saveptr = NULL;
 
 	val = strtok_r(ptr, " ", &saveptr);
 	while(val) {
-		*list = xpm_list_add(*list, strdup(val));
-		pm_printf(XPM_LOG_DEBUG, "config: %s: %s\n", option, val);
+		*list = xlinpm_list_add(*list, strdup(val));
+		pm_printf(XLINPM_LOG_DEBUG, "config: %s: %s\n", option, val);
 		val = strtok_r(NULL, " ", &saveptr);
 	}
 }
@@ -610,13 +610,13 @@ static int _parse_options(const char *key, char *value,
 		/* options without settings */
 		if(strcmp(key, "UseSyslog") == 0) {
 			config->usesyslog = 1;
-			pm_printf(XPM_LOG_DEBUG, "config: usesyslog\n");
+			pm_printf(XLINPM_LOG_DEBUG, "config: usesyslog\n");
 		} else if(strcmp(key, "ILoveCandy") == 0) {
 			config->chomp = 1;
-			pm_printf(XPM_LOG_DEBUG, "config: chomp\n");
+			pm_printf(XLINPM_LOG_DEBUG, "config: chomp\n");
 		} else if(strcmp(key, "VerbosePkgLists") == 0) {
 			config->verbosepkglists = 1;
-			pm_printf(XPM_LOG_DEBUG, "config: verbosepkglists\n");
+			pm_printf(XLINPM_LOG_DEBUG, "config: verbosepkglists\n");
 		} else if(strcmp(key, "CheckSpace") == 0) {
 			config->checkspace = 1;
 		} else if(strcmp(key, "Color") == 0) {
@@ -636,7 +636,7 @@ static int _parse_options(const char *key, char *value,
 		} else if(strcmp(key, "DisableSandboxSyscalls") == 0) {
 			config->disable_sandbox_syscalls = 1;
 		} else {
-			pm_printf(XPM_LOG_WARNING,
+			pm_printf(XLINPM_LOG_WARNING,
 					_("config file %s, line %d: directive '%s' in section '%s' not recognized.\n"),
 					file, linenum, key, "options");
 		}
@@ -667,12 +667,12 @@ static int _parse_options(const char *key, char *value,
 				return 1;
 			}
 		} else if(strcmp(key, "Architecture") == 0) {
-			xpm_list_t *i, *arches = NULL;
+			xlinpm_list_t *i, *arches = NULL;
 			setrepeatingoption(value, "Architecture", &arches);
-			for(i = arches; i; i = xpm_list_next(i)) {
+			for(i = arches; i; i = xlinpm_list_next(i)) {
 				config_add_architecture(i->data);
 			}
-			xpm_list_free(arches);
+			xlinpm_list_free(arches);
 		} else if(strcmp(key, "DBPath") == 0) {
 			/* don't overwrite a path specified on the command line */
 			if(!config->dbpath) {
@@ -682,7 +682,7 @@ static int _parse_options(const char *key, char *value,
 				} else {
 					return 1;
 				}
-				pm_printf(XPM_LOG_DEBUG, "config: dbpath: %s\n", path);
+				pm_printf(XLINPM_LOG_DEBUG, "config: dbpath: %s\n", path);
 			}
 		} else if(strcmp(key, "RootDir") == 0) {
 			/* don't overwrite a path specified on the command line */
@@ -693,7 +693,7 @@ static int _parse_options(const char *key, char *value,
 				} else {
 					return 1;
 				}
-				pm_printf(XPM_LOG_DEBUG, "config: rootdir: %s\n", path);
+				pm_printf(XLINPM_LOG_DEBUG, "config: rootdir: %s\n", path);
 			}
 		} else if(strcmp(key, "GPGDir") == 0) {
 			if(!config->gpgdir) {
@@ -703,22 +703,22 @@ static int _parse_options(const char *key, char *value,
 				} else {
 					return 1;
 				}
-				pm_printf(XPM_LOG_DEBUG, "config: gpgdir: %s\n", path);
+				pm_printf(XLINPM_LOG_DEBUG, "config: gpgdir: %s\n", path);
 			}
 		} else if(strcmp(key, "LogFile") == 0) {
 			if(!config->logfile) {
 				config->logfile = strdup(value);
-				pm_printf(XPM_LOG_DEBUG, "config: logfile: %s\n", value);
+				pm_printf(XLINPM_LOG_DEBUG, "config: logfile: %s\n", value);
 			}
 		} else if(strcmp(key, "DownloadUser") == 0) {
 			if(!config->sandboxuser) {
 				config->sandboxuser = strdup(value);
-				pm_printf(XPM_LOG_DEBUG, "config: sandboxuser: %s\n", value);
+				pm_printf(XLINPM_LOG_DEBUG, "config: sandboxuser: %s\n", value);
 			}
 		} else if(strcmp(key, "XferCommand") == 0) {
 			char **c;
 			if((config->xfercommand_argv = wordsplit(value)) == NULL) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 						file, linenum, "XferCommand", value);
 				return 1;
@@ -728,9 +728,9 @@ static int _parse_options(const char *key, char *value,
 				config->xfercommand_argc++;
 			}
 			config->xfercommand = strdup(value);
-			pm_printf(XPM_LOG_DEBUG, "config: xfercommand: %s\n", value);
+			pm_printf(XLINPM_LOG_DEBUG, "config: xfercommand: %s\n", value);
 		} else if(strcmp(key, "CleanMethod") == 0) {
-			xpm_list_t *methods = NULL;
+			xlinpm_list_t *methods = NULL;
 			setrepeatingoption(value, "CleanMethod", &methods);
 			if(process_cleanmethods(methods, file, linenum)) {
 				FREELIST(methods);
@@ -738,7 +738,7 @@ static int _parse_options(const char *key, char *value,
 			}
 			FREELIST(methods);
 		} else if(strcmp(key, "SigLevel") == 0) {
-			xpm_list_t *values = NULL;
+			xlinpm_list_t *values = NULL;
 			setrepeatingoption(value, "SigLevel", &values);
 			if(process_siglevel(values, &config->siglevel,
 						&config->siglevel_mask, file, linenum)) {
@@ -747,7 +747,7 @@ static int _parse_options(const char *key, char *value,
 			}
 			FREELIST(values);
 		} else if(strcmp(key, "LocalFileSigLevel") == 0) {
-			xpm_list_t *values = NULL;
+			xlinpm_list_t *values = NULL;
 			setrepeatingoption(value, "LocalFileSigLevel", &values);
 			if(process_siglevel(values, &config->localfilesiglevel,
 						&config->localfilesiglevel_mask, file, linenum)) {
@@ -756,7 +756,7 @@ static int _parse_options(const char *key, char *value,
 			}
 			FREELIST(values);
 		} else if(strcmp(key, "RemoteFileSigLevel") == 0) {
-			xpm_list_t *values = NULL;
+			xlinpm_list_t *values = NULL;
 			setrepeatingoption(value, "RemoteFileSigLevel", &values);
 			if(process_siglevel(values, &config->remotefilesiglevel,
 						&config->remotefilesiglevel_mask, file, linenum)) {
@@ -770,21 +770,21 @@ static int _parse_options(const char *key, char *value,
 
 			err = parse_number(value, &number);
 			if(err) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 						file, linenum, "ParallelDownloads", value);
 				return 1;
 			}
 
 			if(number < 1) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("config file %s, line %d: value for '%s' has to be positive : '%s'\n"),
 						file, linenum, "ParallelDownloads", value);
 				return 1;
 			}
 
 			if(number > INT_MAX) {
-				pm_printf(XPM_LOG_ERROR,
+				pm_printf(XLINPM_LOG_ERROR,
 						_("config file %s, line %d: value for '%s' is too large : '%s'\n"),
 						file, linenum, "ParallelDownloads", value);
 				return 1;
@@ -792,7 +792,7 @@ static int _parse_options(const char *key, char *value,
 
 			config->parallel_downloads = number;
 		} else {
-			pm_printf(XPM_LOG_WARNING,
+			pm_printf(XLINPM_LOG_WARNING,
 					_("config file %s, line %d: directive '%s' in section '%s' not recognized.\n"),
 					file, linenum, key, "options");
 		}
@@ -804,7 +804,7 @@ static int _parse_options(const char *key, char *value,
 static char *replace_server_vars(config_t *c, config_repo_t *r, const char *s)
 {
 	if(c->architectures == NULL && strstr(s, "$arch")) {
-		pm_printf(XPM_LOG_ERROR,
+		pm_printf(XLINPM_LOG_ERROR,
 				_("mirror '%s' contains the '%s' variable, but no '%s' is defined.\n"),
 				s, "$arch", "Architecture");
 		return NULL;
@@ -813,7 +813,7 @@ static char *replace_server_vars(config_t *c, config_repo_t *r, const char *s)
 	/* use first specified architecture */
 	if(c->architectures) {
 		char *temp, *replaced;
-		xpm_list_t *i = config->architectures;
+		xlinpm_list_t *i = config->architectures;
 		const char *arch = i->data;
 
 		replaced = strreplace(s, "$arch", arch);
@@ -828,9 +828,9 @@ static char *replace_server_vars(config_t *c, config_repo_t *r, const char *s)
 	}
 }
 
-static int replace_server_list_vars(config_t *c, config_repo_t *r, xpm_list_t *list)
+static int replace_server_list_vars(config_t *c, config_repo_t *r, xlinpm_list_t *list)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	for(i = list; i; i = i->next) {
 		char *newurl = replace_server_vars(c, r, i->data);
 		if(newurl == NULL) {
@@ -845,35 +845,35 @@ static int replace_server_list_vars(config_t *c, config_repo_t *r, xpm_list_t *l
 
 static int register_repo(config_repo_t *repo)
 {
-	xpm_list_t *i;
-	xpm_db_t *db;
+	xlinpm_list_t *i;
+	xlinpm_db_t *db;
 
-	db = xpm_register_syncdb(config->handle, repo->name, repo->siglevel);
+	db = xlinpm_register_syncdb(config->handle, repo->name, repo->siglevel);
 	if(db == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("could not register '%s' database (%s)\n"),
-				repo->name, xpm_strerror(xpm_errno(config->handle)));
+		pm_printf(XLINPM_LOG_ERROR, _("could not register '%s' database (%s)\n"),
+				repo->name, xlinpm_strerror(xlinpm_errno(config->handle)));
 		return 1;
 	}
 
-	pm_printf(XPM_LOG_DEBUG, "setting usage of %d for %s repository\n",
+	pm_printf(XLINPM_LOG_DEBUG, "setting usage of %d for %s repository\n",
 			repo->usage, repo->name);
-	xpm_db_set_usage(db, repo->usage);
+	xlinpm_db_set_usage(db, repo->usage);
 
-	for(i = repo->cache_servers; i; i = xpm_list_next(i)) {
+	for(i = repo->cache_servers; i; i = xlinpm_list_next(i)) {
 		const char *value = i->data;
-		if(xpm_db_add_cache_server(db, value) != 0) {
-			/* pm_errno is set by xpm_db_setserver */
-			pm_printf(XPM_LOG_ERROR, _("could not add cache server URL to database '%s': %s (%s)\n"),
-					xpm_db_get_name(db), value, xpm_strerror(xpm_errno(config->handle)));
+		if(xlinpm_db_add_cache_server(db, value) != 0) {
+			/* pm_errno is set by xlinpm_db_setserver */
+			pm_printf(XLINPM_LOG_ERROR, _("could not add cache server URL to database '%s': %s (%s)\n"),
+					xlinpm_db_get_name(db), value, xlinpm_strerror(xlinpm_errno(config->handle)));
 			return 1;
 		}
 	}
-	for(i = repo->servers; i; i = xpm_list_next(i)) {
+	for(i = repo->servers; i; i = xlinpm_list_next(i)) {
 		const char *value = i->data;
-		if(xpm_db_add_server(db, value) != 0) {
-			/* pm_errno is set by xpm_db_setserver */
-			pm_printf(XPM_LOG_ERROR, _("could not add server URL to database '%s': %s (%s)\n"),
-					xpm_db_get_name(db), value, xpm_strerror(xpm_errno(config->handle)));
+		if(xlinpm_db_add_server(db, value) != 0) {
+			/* pm_errno is set by xlinpm_db_setserver */
+			pm_printf(XLINPM_LOG_ERROR, _("could not add server URL to database '%s': %s (%s)\n"),
+					xlinpm_db_get_name(db), value, xlinpm_strerror(xlinpm_errno(config->handle)));
 			return 1;
 		}
 	}
@@ -881,121 +881,121 @@ static int register_repo(config_repo_t *repo)
 	return 0;
 }
 
-/** Sets up libxpm global stuff in one go. Called after the command line
+/** Sets up libxlinpm global stuff in one go. Called after the command line
  * and initial config file parsing. Once this is complete, we can see if any
  * paths were defined. If a rootdir was defined and nothing else, we want all
  * of our paths to live under the rootdir that was specified. Safe to call
  * multiple times (will only do anything the first time).
  */
-static int setup_libxpm(void)
+static int setup_libxlinpm(void)
 {
 	int ret = 0;
-	xpm_errno_t err;
-	xpm_handle_t *handle;
-	xpm_list_t *i;
+	xlinpm_errno_t err;
+	xlinpm_handle_t *handle;
+	xlinpm_list_t *i;
 
-	pm_printf(XPM_LOG_DEBUG, "setup_libxpm called\n");
+	pm_printf(XLINPM_LOG_DEBUG, "setup_libxlinpm called\n");
 
 	/* initialize library */
-	handle = xpm_initialize(config->rootdir, config->dbpath, &err);
+	handle = xlinpm_initialize(config->rootdir, config->dbpath, &err);
 	if(!handle) {
-		pm_printf(XPM_LOG_ERROR, _("failed to initialize xpm library:\n(root: %s, dbpath: %s)\n%s\n"),
-		        config->rootdir, config->dbpath, xpm_strerror(err));
-		if(err == XPM_ERR_DB_VERSION) {
+		pm_printf(XLINPM_LOG_ERROR, _("failed to initialize xlinpm library:\n(root: %s, dbpath: %s)\n%s\n"),
+		        config->rootdir, config->dbpath, xlinpm_strerror(err));
+		if(err == XLINPM_ERR_DB_VERSION) {
 			fprintf(stderr, _("try running xpm-db-upgrade\n"));
 		}
 		return -1;
 	}
 	config->handle = handle;
 
-	xpm_option_set_logcb(handle, cb_log, NULL);
-	xpm_option_set_dlcb(handle, cb_download, NULL);
-	xpm_option_set_eventcb(handle, cb_event, NULL);
-	xpm_option_set_questioncb(handle, cb_question, NULL);
-	xpm_option_set_progresscb(handle, cb_progress, NULL);
+	xlinpm_option_set_logcb(handle, cb_log, NULL);
+	xlinpm_option_set_dlcb(handle, cb_download, NULL);
+	xlinpm_option_set_eventcb(handle, cb_event, NULL);
+	xlinpm_option_set_questioncb(handle, cb_question, NULL);
+	xlinpm_option_set_progresscb(handle, cb_progress, NULL);
 
 	if(config->op == PM_OP_FILES) {
-		xpm_option_set_dbext(handle, ".files");
+		xlinpm_option_set_dbext(handle, ".files");
 	}
 
-	ret = xpm_option_set_logfile(handle, config->logfile);
+	ret = xlinpm_option_set_logfile(handle, config->logfile);
 	if(ret != 0) {
-		pm_printf(XPM_LOG_ERROR, _("problem setting logfile '%s' (%s)\n"),
-				config->logfile, xpm_strerror(xpm_errno(handle)));
+		pm_printf(XLINPM_LOG_ERROR, _("problem setting logfile '%s' (%s)\n"),
+				config->logfile, xlinpm_strerror(xlinpm_errno(handle)));
 		return ret;
 	}
 
 	/* Set GnuPG's home directory. This is not relative to rootdir, even if
 	 * rootdir is defined. Reasoning: gpgdir contains configuration data. */
-	ret = xpm_option_set_gpgdir(handle, config->gpgdir);
+	ret = xlinpm_option_set_gpgdir(handle, config->gpgdir);
 	if(ret != 0) {
-		pm_printf(XPM_LOG_ERROR, _("problem setting gpgdir '%s' (%s)\n"),
-				config->gpgdir, xpm_strerror(xpm_errno(handle)));
+		pm_printf(XLINPM_LOG_ERROR, _("problem setting gpgdir '%s' (%s)\n"),
+				config->gpgdir, xlinpm_strerror(xlinpm_errno(handle)));
 		return ret;
 	}
 
 	/* Set user hook directory. This is not relative to rootdir, even if
 	 * rootdir is defined. Reasoning: hookdir contains configuration data. */
 	/* add hook directories 1-by-1 to avoid overwriting the system directory */
-	for(i = config->hookdirs; i; i = xpm_list_next(i)) {
-		if((ret = xpm_option_add_hookdir(handle, i->data)) != 0) {
-			pm_printf(XPM_LOG_ERROR, _("problem adding hookdir '%s' (%s)\n"),
-					(char *) i->data, xpm_strerror(xpm_errno(handle)));
+	for(i = config->hookdirs; i; i = xlinpm_list_next(i)) {
+		if((ret = xlinpm_option_add_hookdir(handle, i->data)) != 0) {
+			pm_printf(XLINPM_LOG_ERROR, _("problem adding hookdir '%s' (%s)\n"),
+					(char *) i->data, xlinpm_strerror(xlinpm_errno(handle)));
 			return ret;
 		}
 	}
 
-	xpm_option_set_cachedirs(handle, config->cachedirs);
+	xlinpm_option_set_cachedirs(handle, config->cachedirs);
 
-	xpm_option_set_overwrite_files(handle, config->overwrite_files);
+	xlinpm_option_set_overwrite_files(handle, config->overwrite_files);
 
-	xpm_option_set_default_siglevel(handle, config->siglevel);
+	xlinpm_option_set_default_siglevel(handle, config->siglevel);
 
-	xpm_option_set_local_file_siglevel(handle, config->localfilesiglevel);
-	xpm_option_set_remote_file_siglevel(handle, config->remotefilesiglevel);
+	xlinpm_option_set_local_file_siglevel(handle, config->localfilesiglevel);
+	xlinpm_option_set_remote_file_siglevel(handle, config->remotefilesiglevel);
 
-	for(i = config->repos; i; i = xpm_list_next(i)) {
+	for(i = config->repos; i; i = xlinpm_list_next(i)) {
 		register_repo(i->data);
 	}
 
 	if(config->xfercommand) {
-		xpm_option_set_fetchcb(handle, download_with_xfercommand, NULL);
-	} else if(!(xpm_capabilities() & XPM_CAPABILITY_DOWNLOADER)) {
-		pm_printf(XPM_LOG_WARNING, _("no '%s' configured\n"), "XferCommand");
+		xlinpm_option_set_fetchcb(handle, download_with_xfercommand, NULL);
+	} else if(!(xlinpm_capabilities() & XLINPM_CAPABILITY_DOWNLOADER)) {
+		pm_printf(XLINPM_LOG_WARNING, _("no '%s' configured\n"), "XferCommand");
 	}
 
-	xpm_option_set_architectures(handle, config->architectures);
-	xpm_option_set_checkspace(handle, config->checkspace);
-	xpm_option_set_usesyslog(handle, config->usesyslog);
+	xlinpm_option_set_architectures(handle, config->architectures);
+	xlinpm_option_set_checkspace(handle, config->checkspace);
+	xlinpm_option_set_usesyslog(handle, config->usesyslog);
 
-	if((ret = xpm_option_set_sandboxuser(handle, config->sandboxuser)) != 0) {
-		pm_printf(XPM_LOG_ERROR, _("problem setting DownloadUser '%s' (user does not exist)\n"),
+	if((ret = xlinpm_option_set_sandboxuser(handle, config->sandboxuser)) != 0) {
+		pm_printf(XLINPM_LOG_ERROR, _("problem setting DownloadUser '%s' (user does not exist)\n"),
 					config->sandboxuser);
 		return ret;
 	}
-	xpm_option_set_disable_sandbox_filesystem(handle, config->disable_sandbox_filesystem);
-	xpm_option_set_disable_sandbox_syscalls(handle, config->disable_sandbox_syscalls);
+	xlinpm_option_set_disable_sandbox_filesystem(handle, config->disable_sandbox_filesystem);
+	xlinpm_option_set_disable_sandbox_syscalls(handle, config->disable_sandbox_syscalls);
 
-	xpm_option_set_ignorepkgs(handle, config->ignorepkg);
-	xpm_option_set_ignoregroups(handle, config->ignoregrp);
-	xpm_option_set_noupgrades(handle, config->noupgrade);
-	xpm_option_set_noextracts(handle, config->noextract);
+	xlinpm_option_set_ignorepkgs(handle, config->ignorepkg);
+	xlinpm_option_set_ignoregroups(handle, config->ignoregrp);
+	xlinpm_option_set_noupgrades(handle, config->noupgrade);
+	xlinpm_option_set_noextracts(handle, config->noextract);
 
-	xpm_option_set_disable_dl_timeout(handle, config->disable_dl_timeout);
-	xpm_option_set_parallel_downloads(handle, config->parallel_downloads);
+	xlinpm_option_set_disable_dl_timeout(handle, config->disable_dl_timeout);
+	xlinpm_option_set_parallel_downloads(handle, config->parallel_downloads);
 
 	for(i = config->assumeinstalled; i; i = i->next) {
 		char *entry = i->data;
-		xpm_depend_t *dep = xpm_dep_from_string(entry);
+		xlinpm_depend_t *dep = xlinpm_dep_from_string(entry);
 		if(!dep) {
 			return 1;
 		}
-		pm_printf(XPM_LOG_DEBUG, "parsed assume installed: %s %s\n", dep->name, dep->version);
+		pm_printf(XLINPM_LOG_DEBUG, "parsed assume installed: %s %s\n", dep->name, dep->version);
 
-		ret = xpm_option_add_assumeinstalled(handle, dep);
-		xpm_dep_free(dep);
+		ret = xlinpm_option_add_assumeinstalled(handle, dep);
+		xlinpm_dep_free(dep);
 		if(ret) {
-			pm_printf(XPM_LOG_ERROR, _("Failed to pass %s entry to libxpm"), "assume-installed");
+			pm_printf(XLINPM_LOG_ERROR, _("Failed to pass %s entry to libxlinpm"), "assume-installed");
 			return ret;
 		}
 	 }
@@ -1013,10 +1013,10 @@ struct section_t {
 	int depth;
 };
 
-static int process_usage(xpm_list_t *values, int *usage,
+static int process_usage(xlinpm_list_t *values, int *usage,
 		const char *file, int linenum)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 	int level = *usage;
 	int ret = 0;
 
@@ -1024,17 +1024,17 @@ static int process_usage(xpm_list_t *values, int *usage,
 		char *key = i->data;
 
 		if(strcmp(key, "Sync") == 0) {
-			level |= XPM_DB_USAGE_SYNC;
+			level |= XLINPM_DB_USAGE_SYNC;
 		} else if(strcmp(key, "Search") == 0) {
-			level |= XPM_DB_USAGE_SEARCH;
+			level |= XLINPM_DB_USAGE_SEARCH;
 		} else if(strcmp(key, "Install") == 0) {
-			level |= XPM_DB_USAGE_INSTALL;
+			level |= XLINPM_DB_USAGE_INSTALL;
 		} else if(strcmp(key, "Upgrade") == 0) {
-			level |= XPM_DB_USAGE_UPGRADE;
+			level |= XLINPM_DB_USAGE_UPGRADE;
 		} else if(strcmp(key, "All") == 0) {
-			level |= XPM_DB_USAGE_ALL;
+			level |= XLINPM_DB_USAGE_ALL;
 		} else {
-			pm_printf(XPM_LOG_ERROR,
+			pm_printf(XLINPM_LOG_ERROR,
 					_("config file %s, line %d: '%s' option '%s' not recognized\n"),
 					file, linenum, "Usage", key);
 			ret = 1;
@@ -1055,7 +1055,7 @@ static int _parse_repo(const char *key, char *value, const char *file,
 
 #define CHECK_VALUE(val) do { \
 	if(!val) { \
-		pm_printf(XPM_LOG_ERROR, _("config file %s, line %d: directive '%s' needs a value\n"), \
+		pm_printf(XLINPM_LOG_ERROR, _("config file %s, line %d: directive '%s' needs a value\n"), \
 				file, line, key); \
 		return 1; \
 	} \
@@ -1063,13 +1063,13 @@ static int _parse_repo(const char *key, char *value, const char *file,
 
 	if(strcmp(key, "CacheServer") == 0) {
 		CHECK_VALUE(value);
-		repo->cache_servers = xpm_list_add(repo->cache_servers, strdup(value));
+		repo->cache_servers = xlinpm_list_add(repo->cache_servers, strdup(value));
 	} else if(strcmp(key, "Server") == 0) {
 		CHECK_VALUE(value);
-		repo->servers = xpm_list_add(repo->servers, strdup(value));
+		repo->servers = xlinpm_list_add(repo->servers, strdup(value));
 	} else if(strcmp(key, "SigLevel") == 0) {
 		CHECK_VALUE(value);
-		xpm_list_t *values = NULL;
+		xlinpm_list_t *values = NULL;
 		setrepeatingoption(value, "SigLevel", &values);
 		if(values) {
 			ret = process_siglevel(values, &repo->siglevel,
@@ -1078,7 +1078,7 @@ static int _parse_repo(const char *key, char *value, const char *file,
 		}
 	} else if(strcmp(key, "Usage") == 0) {
 		CHECK_VALUE(value);
-		xpm_list_t *values = NULL;
+		xlinpm_list_t *values = NULL;
 		setrepeatingoption(value, "Usage", &values);
 		if(values) {
 			if(process_usage(values, &repo->usage, file, line)) {
@@ -1088,7 +1088,7 @@ static int _parse_repo(const char *key, char *value, const char *file,
 			FREELIST(values);
 		}
 	} else {
-		pm_printf(XPM_LOG_WARNING,
+		pm_printf(XLINPM_LOG_WARNING,
 				_("config file %s, line %d: directive '%s' in section '%s' not recognized.\n"),
 				file, line, key, repo->name);
 	}
@@ -1213,13 +1213,13 @@ static int process_include(const char *value, void *data,
 	static const int config_max_recursion = 10;
 
 	if(value == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("config file %s, line %d: directive '%s' needs a value\n"),
+		pm_printf(XLINPM_LOG_ERROR, _("config file %s, line %d: directive '%s' needs a value\n"),
 				file, linenum, "Include");
 		return 1;
 	}
 
 	if(section->depth >= config_max_recursion) {
-		pm_printf(XPM_LOG_ERROR,
+		pm_printf(XLINPM_LOG_ERROR,
 				_("config parsing exceeded max recursion depth of %d.\n"),
 				config_max_recursion);
 		return 1;
@@ -1231,23 +1231,23 @@ static int process_include(const char *value, void *data,
 	globret = globdir(config->sysroot, value, GLOB_NOCHECK, NULL, &globbuf);
 	switch(globret) {
 		case GLOB_NOSPACE:
-			pm_printf(XPM_LOG_DEBUG,
+			pm_printf(XLINPM_LOG_DEBUG,
 					"config file %s, line %d: include globbing out of space\n",
 					file, linenum);
 			break;
 		case GLOB_ABORTED:
-			pm_printf(XPM_LOG_DEBUG,
+			pm_printf(XLINPM_LOG_DEBUG,
 					"config file %s, line %d: include globbing read error for %s\n",
 					file, linenum, value);
 			break;
 		case GLOB_NOMATCH:
-			pm_printf(XPM_LOG_DEBUG,
+			pm_printf(XLINPM_LOG_DEBUG,
 					"config file %s, line %d: no include found for %s\n",
 					file, linenum, value);
 			break;
 		default:
 			for(gindex = 0; gindex < globbuf.gl_pathc; gindex++) {
-				pm_printf(XPM_LOG_DEBUG, "config file %s, line %d: including %s\n",
+				pm_printf(XLINPM_LOG_DEBUG, "config file %s, line %d: including %s\n",
 						file, linenum, globbuf.gl_pathv[gindex]);
 				ret = parse_ini(globbuf.gl_pathv[gindex], _parse_directive, data);
 				if(ret) {
@@ -1268,20 +1268,20 @@ static int _parse_directive(const char *file, int linenum, const char *name,
 {
 	struct section_t *section = data;
 	if(!name && !key && !value) {
-		pm_printf(XPM_LOG_ERROR, _("config file %s could not be read: %s\n"),
+		pm_printf(XLINPM_LOG_ERROR, _("config file %s could not be read: %s\n"),
 				file, strerror(errno));
 		return 1;
 	} else if(!key && !value) {
 		section->name = name;
-		pm_printf(XPM_LOG_DEBUG, "config: new section '%s'\n", name);
+		pm_printf(XLINPM_LOG_DEBUG, "config: new section '%s'\n", name);
 		if(strcmp(name, "options") == 0) {
 			section->repo = NULL;
 		} else {
 			section->repo = calloc(sizeof(config_repo_t), 1);
 			section->repo->name = strdup(name);
-			section->repo->siglevel = XPM_SIG_USE_DEFAULT;
+			section->repo->siglevel = XLINPM_SIG_USE_DEFAULT;
 			section->repo->usage = 0;
-			config->repos = xpm_list_add(config->repos, section->repo);
+			config->repos = xlinpm_list_add(config->repos, section->repo);
 		}
 		return 0;
 	}
@@ -1291,7 +1291,7 @@ static int _parse_directive(const char *file, int linenum, const char *name,
 	}
 
 	if(section->name == NULL) {
-		pm_printf(XPM_LOG_ERROR, _("config file %s, line %d: All directives must belong to a section.\n"),
+		pm_printf(XLINPM_LOG_ERROR, _("config file %s, line %d: All directives must belong to a section.\n"),
 				file, linenum);
 		return 1;
 	}
@@ -1307,7 +1307,7 @@ static int _parse_directive(const char *file, int linenum, const char *name,
 
 static int prepend_sysroot(config_t *c)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 
 	if(c->sysroot == NULL) {
 		return 0;
@@ -1333,7 +1333,7 @@ static int prepend_sysroot(config_t *c)
 
 	for(i = c->repos; i; i = i->next) {
 		config_repo_t *r = i->data;
-		xpm_list_t *j;
+		xlinpm_list_t *j;
 		for(j = r->servers; j; j = j->next) {
 			if(strncmp("file://", j->data, 7) == 0) {
 				char *newdir = NULL, *newurl = NULL, *oldurl = j->data;
@@ -1358,7 +1358,7 @@ static int prepend_sysroot(config_t *c)
 
 int setdefaults(config_t *c)
 {
-	xpm_list_t *i;
+	xlinpm_list_t *i;
 
 #define SETDEFAULT(opt, val) if(!opt) { opt = val; if(!opt) { return -1; } }
 
@@ -1398,8 +1398,8 @@ int setdefaults(config_t *c)
 
 	SETDEFAULT(c->logfile, strdup(LOGFILE));
 	SETDEFAULT(c->gpgdir, strdup(GPGDIR));
-	SETDEFAULT(c->cachedirs, xpm_list_add(NULL, strdup(CACHEDIR)));
-	SETDEFAULT(c->hookdirs, xpm_list_add(NULL, strdup(HOOKDIR)));
+	SETDEFAULT(c->cachedirs, xlinpm_list_add(NULL, strdup(CACHEDIR)));
+	SETDEFAULT(c->hookdirs, xlinpm_list_add(NULL, strdup(HOOKDIR)));
 	SETDEFAULT(c->cleanmethod, PM_CLEAN_KEEPINST);
 
 	c->localfilesiglevel = merge_siglevel(c->siglevel,
@@ -1409,7 +1409,7 @@ int setdefaults(config_t *c)
 
 	for(i = c->repos; i; i = i->next) {
 		config_repo_t *r = i->data;
-		SETDEFAULT(r->usage, XPM_DB_USAGE_ALL);
+		SETDEFAULT(r->usage, XLINPM_DB_USAGE_ALL);
 		r->siglevel = merge_siglevel(c->siglevel, r->siglevel, r->siglevel_mask);
 		if(replace_server_list_vars(c, r, r->cache_servers) == -1
 				|| replace_server_list_vars(c, r, r->servers) == -1) {
@@ -1450,12 +1450,12 @@ int parseconfig(const char *file)
 	if((ret = setdefaults(config))) {
 		return ret;
 	}
-	pm_printf(XPM_LOG_DEBUG, "config: finished parsing %s\n", file);
-	if((ret = setup_libxpm())) {
+	pm_printf(XLINPM_LOG_DEBUG, "config: finished parsing %s\n", file);
+	if((ret = setup_libxlinpm())) {
 		return ret;
 	}
-	xpm_list_free_inner(config->repos, (xpm_list_fn_free) config_repo_free);
-	xpm_list_free(config->repos);
+	xlinpm_list_free_inner(config->repos, (xlinpm_list_fn_free) config_repo_free);
+	xlinpm_list_free(config->repos);
 	config->repos = NULL;
 	return ret;
 }

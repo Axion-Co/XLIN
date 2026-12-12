@@ -20,7 +20,7 @@
 #ifndef PM_CONF_H
 #define PM_CONF_H
 
-#include <xpm.h>
+#include <xlinpm.h>
 
 typedef struct __colstr_t {
 	const char *colon;
@@ -37,8 +37,8 @@ typedef struct __colstr_t {
 
 typedef struct __config_repo_t {
 	char *name;
-	xpm_list_t *cache_servers;
-	xpm_list_t *servers;
+	xlinpm_list_t *cache_servers;
+	xlinpm_list_t *servers;
 	int usage;
 	int siglevel;
 	int siglevel_mask;
@@ -71,9 +71,9 @@ typedef struct __config_t {
 	char *gpgdir;
 	char *sysroot;
 	char *sandboxuser;
-	xpm_list_t *hookdirs;
-	xpm_list_t *cachedirs;
-	xpm_list_t *architectures;
+	xlinpm_list_t *hookdirs;
+	xlinpm_list_t *cachedirs;
+	xlinpm_list_t *architectures;
 
 	unsigned short op_q_isfile;
 	unsigned short op_q_info;
@@ -101,9 +101,9 @@ typedef struct __config_t {
 	unsigned short group;
 	unsigned short noask;
 	unsigned int ask;
-	/* Bitfield of xpm_transflag_t */
+	/* Bitfield of xlinpm_transflag_t */
 	int flags;
-	/* Bitfields of xpm_siglevel_t */
+	/* Bitfields of xlinpm_siglevel_t */
 	int siglevel;
 	int localfilesiglevel;
 	int remotefilesiglevel;
@@ -121,27 +121,27 @@ typedef struct __config_t {
 	unsigned int parallel_downloads;
 	/* select -Sc behavior */
 	unsigned short cleanmethod;
-	xpm_list_t *holdpkg;
-	xpm_list_t *ignorepkg;
-	xpm_list_t *ignoregrp;
-	xpm_list_t *assumeinstalled;
-	xpm_list_t *noupgrade;
-	xpm_list_t *noextract;
-	xpm_list_t *overwrite_files;
+	xlinpm_list_t *holdpkg;
+	xlinpm_list_t *ignorepkg;
+	xlinpm_list_t *ignoregrp;
+	xlinpm_list_t *assumeinstalled;
+	xlinpm_list_t *noupgrade;
+	xlinpm_list_t *noextract;
+	xlinpm_list_t *overwrite_files;
 	char *xfercommand;
 	char **xfercommand_argv;
 	size_t xfercommand_argc;
 
-	/* our connection to libxpm */
-	xpm_handle_t *handle;
+	/* our connection to libxlinpm */
+	xlinpm_handle_t *handle;
 
-	xpm_list_t *explicit_adds;
-	xpm_list_t *explicit_removes;
+	xlinpm_list_t *explicit_adds;
+	xlinpm_list_t *explicit_removes;
 
 	/* Color strings for output */
 	colstr_t colstr;
 
-	xpm_list_t *repos;
+	xlinpm_list_t *repos;
 } config_t;
 
 /* Operations */

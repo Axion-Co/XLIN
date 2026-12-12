@@ -478,11 +478,11 @@ msgstr "kon server-URL niet aan database '%s' toevoegen: %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"xpm-bibliotheek initialiseren mislukt:\n"
+"xlinpm-bibliotheek initialiseren mislukt:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -518,8 +518,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Kon het %s-item niet doorgeven aan libxpm"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Kon het %s-item niet doorgeven aan libxlinpm"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -2007,8 +2007,8 @@ msgstr "Gebruik: testpkg <pakketbestand>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "Kan xpm niet initialiseren: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "Kan xlinpm niet initialiseren: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2027,8 +2027,8 @@ msgstr "Pakket is ongeldig.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "libxpm fout: %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "libxlinpm fout: %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2037,5 +2037,5 @@ msgstr "Pakket is geldig.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "fout bij het afsluiten van xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "fout bij het afsluiten van xlinpm\n"

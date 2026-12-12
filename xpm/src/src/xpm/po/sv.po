@@ -364,7 +364,7 @@ msgstr[1] "%jd filer saknas\n"
 #: src/xpm/check.c:318
 #, c-format
 msgid "%s: no mtree file\n"
-msgstr "%s: Saknar .MTREE-fil\n"
+msgstr "%s: Saknar .XMTREE-fil\n"
 
 #: src/xpm/check.c:355
 #, c-format
@@ -478,11 +478,11 @@ msgstr "kunde inte lägga till serveradressen till databasen '%s': %s (%s)\n"
 #: src/xpm/conf.c:902
 #, c-format
 msgid ""
-"failed to initialize xpm library:\n"
+"failed to initialize xlinpm library:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 msgstr ""
-"misslyckades att initialisera xpm-biblioteket:\n"
+"misslyckades att initialisera xlinpm-biblioteket:\n"
 "(root: %s, dbpath: %s)\n"
 "%s\n"
 
@@ -518,8 +518,8 @@ msgstr ""
 
 #: src/xpm/conf.c:998
 #, c-format
-msgid "Failed to pass %s entry to libxpm"
-msgstr "Kunde inte skicka posten \"%s\" vidare till xpm-biblioteket"
+msgid "Failed to pass %s entry to libxlinpm"
+msgstr "Kunde inte skicka posten \"%s\" vidare till xlinpm-biblioteket"
 
 #: src/xpm/conf.c:1038
 #, c-format
@@ -1991,8 +1991,8 @@ msgstr "Användning: testpkg <package file>\n"
 
 #: src/util/testpkg.c:63
 #, c-format
-msgid "cannot initialize xpm: %s\n"
-msgstr "misslyckades att initialisera xpm: %s\n"
+msgid "cannot initialize xlinpm: %s\n"
+msgstr "misslyckades att initialisera xlinpm: %s\n"
 
 #: src/util/testpkg.c:78
 #, c-format
@@ -2011,8 +2011,8 @@ msgstr "Paketet är ogiltig.\n"
 
 #: src/util/testpkg.c:88
 #, c-format
-msgid "libxpm error: %s\n"
-msgstr "libxpm fel %s\n"
+msgid "libxlinpm error: %s\n"
+msgstr "libxlinpm fel %s\n"
 
 #: src/util/testpkg.c:94
 #, c-format
@@ -2021,5 +2021,5 @@ msgstr "Paketet är giltigt.\n"
 
 #: src/util/testpkg.c:99
 #, c-format
-msgid "error releasing xpm\n"
-msgstr "fel vid släpp av xpm\n"
+msgid "error releasing xlinpm\n"
+msgstr "fel vid släpp av xlinpm\n"

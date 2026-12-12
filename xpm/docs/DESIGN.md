@@ -14,8 +14,10 @@ Status: **Design only. No XPM code exists and no pacman source has been fetched.
 | U2a | Base: fork of pacman (libalpm, makepkg), renamed `xpm` | Working assumption (maintainer proposal 2026-12-06) |
 | U2b | Where the code lives | **Decided 2026-12-12: `xpm/` in `Axion-Co/XLIN`**, the repository for all Xlin products (XPM, XDE, apps, Xlin Boot). The fork stays in its own folder, separate from the permissive Rust code of XlinOS |
 | U2c | Source acquisition | **Resolved:** the maintainer attached the pacman 7.1.0 tag archive; pinned in `xpm/upstream.env`. (The session still cannot reach `gitlab.archlinux.org` or `sources.archlinux.org` (HTTP 403). The owner must attach the official release tarball or allow those hosts. Not circumvented.) |
-| U2d | Package file name and format | Open: keep `.pkg.tar.zst` semantics internally, expose `.xpkg.tar.zst`; build recipe `XBUILD` (from ADR-0001) |
+| U2d | Package file name and format | **Decided 2026-12-12:** recipe `XBUILD`, metadata `.XPKGINFO`/`.XBUILDINFO`/`.XMTREE`/`.XSRCINFO`, package files `.xpkg.tar.*`; Arch packages are not accepted |
 | U2e | Rollback of transactions | Open (snapshot method) |
+
+Library: `libxlinpm` with header `xlinpm.h` and prefix `xlinpm_` (decided 2026-12-12, avoids the X11 libXpm name).
 
 ## 2. Milestones and exit evidence
 

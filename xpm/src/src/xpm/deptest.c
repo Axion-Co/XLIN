@@ -20,26 +20,26 @@
 
 #include <stdio.h>
 
-#include <xpm.h>
-#include <xpm_list.h>
+#include <xlinpm.h>
+#include <xlinpm_list.h>
 
 /* xpm */
 #include "xpm.h"
 #include "conf.h"
 
-int xpm_deptest(xpm_list_t *targets)
+int xpm_deptest(xlinpm_list_t *targets)
 {
-	xpm_list_t *i;
-	xpm_list_t *deps = NULL;
-	xpm_db_t *localdb = xpm_get_localdb(config->handle);
-	xpm_list_t *pkgcache = xpm_db_get_pkgcache(localdb);
+	xlinpm_list_t *i;
+	xlinpm_list_t *deps = NULL;
+	xlinpm_db_t *localdb = xlinpm_get_localdb(config->handle);
+	xlinpm_list_t *pkgcache = xlinpm_db_get_pkgcache(localdb);
 
-	for(i = targets; i; i = xpm_list_next(i)) {
+	for(i = targets; i; i = xlinpm_list_next(i)) {
 		char *target = i->data;
 
-		if(!xpm_db_get_pkg(localdb, target) &&
-				!xpm_find_satisfier(pkgcache, target)) {
-			deps = xpm_list_add(deps, target);
+		if(!xlinpm_db_get_pkg(localdb, target) &&
+				!xlinpm_find_satisfier(pkgcache, target)) {
+			deps = xlinpm_list_add(deps, target);
 		}
 	}
 
@@ -47,11 +47,11 @@ int xpm_deptest(xpm_list_t *targets)
 		return 0;
 	}
 
-	for(i = deps; i; i = xpm_list_next(i)) {
+	for(i = deps; i; i = xlinpm_list_next(i)) {
 		const char *dep = i->data;
 
 		printf("%s\n", dep);
 	}
-	xpm_list_free(deps);
+	xlinpm_list_free(deps);
 	return 127;
 }
