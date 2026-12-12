@@ -1,0 +1,6 @@
+libxpmbuilddir=@libxpmbuilddir@
+
+Name: libxpmbuild
+Description: Xlin package build utility
+URL: https://github.com/Axion-Co/XLIN/tree/main/xpm
+Version: @PACKAGE_VERSION@

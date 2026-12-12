@@ -1,0 +1,37 @@
+# List of source files with translatable strings
+# If a file is commented out, it is because it shouldn't have any
+# translatable strings
+
+lib/libxpm/add.c
+lib/libxpm/xpm.c
+#lib/libxpm/xpm_list.c
+lib/libxpm/backup.c
+#lib/libaplm/base64.c
+lib/libxpm/be_local.c
+lib/libxpm/be_package.c
+lib/libxpm/be_sync.c
+lib/libxpm/conflict.c
+lib/libxpm/db.c
+lib/libxpm/deps.c
+lib/libxpm/diskspace.c
+lib/libxpm/dload.c
+lib/libxpm/error.c
+lib/libxpm/filelist.c
+lib/libxpm/graph.c
+lib/libxpm/group.c
+lib/libxpm/handle.c
+lib/libxpm/hook.c
+lib/libxpm/log.c
+lib/libxpm/package.c
+lib/libxpm/pkghash.c
+#lib/libxpm/rawstr.c
+lib/libxpm/remove.c
+lib/libxpm/sandbox.c
+lib/libxpm/sandbox_fs.c
+lib/libxpm/sandbox_syscalls.c
+lib/libxpm/signing.c
+lib/libxpm/sync.c
+lib/libxpm/trans.c
+lib/libxpm/util.c
+#lib/libxpm/util-common.c
+#lib/libxpm/version.c

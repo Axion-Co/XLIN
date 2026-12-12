@@ -1,0 +1,84 @@
+#!/bin/bash
+#
+#   config.sh - functions for handling xpm-build config files
+#
+#   Copyright (c) 2006-2025 Pacman Development Team <pacman-dev@lists.archlinux.org>
+#   Copyright (c) 2002-2006 by Judd Vinet <jvinet@zeroflux.org>
+#
+#   This program is free software; you can redistribute it and/or modify
+#   it under the terms of the GNU General Public License as published by
+#   the Free Software Foundation; either version 2 of the License, or
+#   (at your option) any later version.
+#
+#   This program is distributed in the hope that it will be useful,
+#   but WITHOUT ANY WARRANTY; without even the implied warranty of
+#   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#   GNU General Public License for more details.
+#
+#   You should have received a copy of the GNU General Public License
+#   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+
+[[ -n "$LIBXPMBUILD_UTIL_CONFIG_SH" ]] && return
+LIBXPMBUILD_UTIL_CONFIG_SH=1
+
+XPM_BUILD_LIBRARY=${XPM_BUILD_LIBRARY:-'@libxpmbuilddir@'}
+
+source "$XPM_BUILD_LIBRARY/util/error.sh"
+source "$XPM_BUILD_LIBRARY/util/message.sh"
+source "$XPM_BUILD_LIBRARY/util/util.sh"
+
+# correctly source xpm-build.conf, respecting user precedence and the system conf
+source_xpm_build_config() {
+	# $1: override system config file
+
+	local XPM_BUILD_CONF=${1:-${XPM_BUILD_CONF:-@sysconfdir@/xpm-build.conf}}
+
+	# Source the config file; fail if it is not found
+	if [[ -r $XPM_BUILD_CONF ]]; then
+		source_safe "$XPM_BUILD_CONF"
+		if [[ -d "$XPM_BUILD_CONF.d" ]] && compgen -G "$XPM_BUILD_CONF.d"/'*.conf' > /dev/null; then
+			for c in "$XPM_BUILD_CONF.d"/*.conf; do
+				source_safe $c
+			done
+		fi
+	else
+		error "$(gettext "%s not found.")" "$XPM_BUILD_CONF"
+		plainerr "$(gettext "Aborting...")"
+		exit $E_CONFIG_ERROR
+	fi
+
+	# Source user-specific xpm-build.conf overrides, but only if no override config
+	# file was specified
+	XDG_XPM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/xpm"
+	if [[ $XPM_BUILD_CONF = "@sysconfdir@/xpm-build.conf" ]]; then
+		if [[ -r $XDG_XPM_DIR/xpm-build.conf ]]; then
+			source_safe "$XDG_XPM_DIR/xpm-build.conf"
+		elif [[ -r $HOME/.xpm-build.conf ]]; then
+			source_safe "$HOME/.xpm-build.conf"
+		fi
+	fi
+}
+
+# load xpm-build.conf by sourcing the configuration files, and preserving
+# existing environment settings
+load_xpm_build_config() {
+	# $1: override system config file
+
+	local XPM_BUILD_CONF=${1:-${XPM_BUILD_CONF:-@sysconfdir@/xpm-build.conf}}
+
+	# preserve environment variables to override xpm-build.conf
+	local restore_envvars=$(
+		for var in PKGDEST SRCDEST SRCPKGDEST LOGDEST BUILDDIR PKGEXT SRCEXT GPGKEY PACKAGER CARCH; do
+			# the output of 'declare -p' results in locally scoped values when used within a function
+			[[ -v $var ]] && printf '%s=%s\n' "$var" "${!var@Q}"
+		done
+	)
+
+	source_xpm_build_config "$XPM_BUILD_CONF"
+
+	# prevent altering these directly
+	readonly -a BUILDENV OPTIONS
+
+	eval "$restore_envvars"
+}

@@ -1,0 +1,36 @@
+xpm-db-upgrade(8)
+====================
+
+Name
+----
+xpm-db-upgrade - upgrade the local xpm database to a newer format
+
+Synopsis
+--------
+'xpm-db-upgrade' [options]
+
+Description
+-----------
+'xpm-db-upgrade' is a script that upgrades the local database used
+by linkman:xpm[8] to a newer format.
+
+Options
+--------------
+*-h, \--help*::
+Show the built-in help message and exit.
+*-V, \--version*::
+Show version information and exit.
+*-d, \--dbpath* <path>::
+Set an alternate database location.
+*-r, \--root* <path>::
+Set an alternate installation root.
+*\--config* <path>::
+Set an alternate configuration file.
+*\--nocolor*::
+Remove color from output.
+
+See Also
+--------
+linkman:xpm[8]
+
+include::footer.asciidoc[]

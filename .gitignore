@@ -1,0 +1,2 @@
+# keep the xpm source tree complete (a global ignore may match build-*)
+!xpm/src/build-aux/

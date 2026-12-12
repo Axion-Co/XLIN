@@ -1,0 +1,18 @@
+[main]
+host = https://www.transifex.com
+
+[o:toofishes:p:xlin-xpm:r:libxpm-pot]
+file_filter = lib/libxpm/po/<lang>.po
+source_file = lib/libxpm/po/libxpm.pot
+source_lang = en
+
+[o:toofishes:p:xlin-xpm:r:xpm-pot]
+file_filter = src/xpm/po/<lang>.po
+source_file = src/xpm/po/xpm.pot
+source_lang = en
+
+[o:toofishes:p:xlin-xpm:r:xpm-scripts-pot]
+file_filter = scripts/po/<lang>.po
+source_file = scripts/po/xpm-scripts.pot
+source_lang = en
+

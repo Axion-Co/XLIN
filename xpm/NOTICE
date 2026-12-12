@@ -1,0 +1,16 @@
+xpm is derived from pacman 7.1.0.
+
+pacman is copyright (c) 2006-2025 the Pacman Development Team and, before 2006,
+Judd Vinet, and is released under the GNU General Public License, version 2 or
+(at your option) any later version. The licence text is in COPYING and the
+authors are listed in AUTHORS; both are kept unchanged from the upstream source.
+Every upstream copyright and licence notice in the source files is kept.
+
+Changes made by Axion Co. (2026): the programs, libraries, configuration paths,
+environment variables, messages, documentation and tests were renamed and
+rebranded; see CHANGES. The tree is produced from the pristine upstream source by
+rename.py, so every file whose text mentions the old names differs from upstream
+only by that mechanical rename. The complete corresponding source of xpm is this
+directory. xpm is released under GPL-2.0-or-later, as upstream.
+
+xpm is not pacman and is not endorsed by the pacman project or by Arch Linux.
